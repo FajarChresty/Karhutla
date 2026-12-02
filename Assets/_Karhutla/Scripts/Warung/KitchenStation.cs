@@ -73,6 +73,7 @@ namespace Karhutla
                 state = KitchenState.Ready;
                 readyCount = cooking.OutputCount;
                 DayReportSystem.LogCooked(cooking.OutputId, cooking.OutputCount);
+                AudioManager.Instance?.PlayCookDone();
                 Notifier.Show(cooking.Name + " sudah matang! Ambil di dapur.");
             }
         }
@@ -151,6 +152,7 @@ namespace Karhutla
             cooking = recipe;
             cookLeft = cookSeconds;
             state = KitchenState.Cooking;
+            AudioManager.Instance?.PlayCookStart();
             Notifier.Show("Mulai memasak " + recipe.Name + ".");
         }
 

@@ -32,6 +32,7 @@ namespace Karhutla
         public static bool InventoryTogglePressed => Down(Key.I) || Down(Key.Tab);
         public static bool SecondaryInteractPressed => Down(Key.Q);
         public static bool ConfirmPressed => Down(Key.E);
+        public static bool EscapePressed => Down(Key.Escape);
         public static bool CancelPressed => Down(Key.Escape) || Down(Key.Q);
 
         // Tahap 2: kamera 4 arah, aksi ketiga, menu penyimpanan/barter, panel info.
@@ -109,6 +110,7 @@ namespace Karhutla
         public static bool InventoryTogglePressed => Input.GetKeyDown(KeyCode.I) || Input.GetKeyDown(KeyCode.Tab);
         public static bool SecondaryInteractPressed => Input.GetKeyDown(KeyCode.Q);
         public static bool ConfirmPressed => Input.GetKeyDown(KeyCode.E);
+        public static bool EscapePressed => Input.GetKeyDown(KeyCode.Escape);
         public static bool CancelPressed => Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Q);
 
         // Tahap 2: kamera 4 arah, aksi ketiga, menu penyimpanan/barter, panel info.

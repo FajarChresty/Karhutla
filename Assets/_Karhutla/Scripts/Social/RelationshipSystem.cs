@@ -5,6 +5,9 @@ using UnityEngine;
 
 namespace Karhutla
 {
+    /// <summary>Status populasi warga saat bencana (GDD Bab 8.2).</summary>
+    public enum NpcPopulationState { Aktif, ButuhBantuan, Mengungsi, Meninggal }
+
     /// <summary>Tingkat hubungan. Batas nilainya NILAI SEMENTARA (GDD belum menjelaskan relationship meter).</summary>
     public enum RelationshipTier { Dingin, Kenalan, Teman, Dekat }
 
@@ -48,6 +51,9 @@ namespace Karhutla
         public int LastGiftDay;
         public int LastHelpDay;
         public int LastDecayDay;
+
+        // Status populasi saat bencana (GDD Bab 8.2)
+        public NpcPopulationState Status = NpcPopulationState.Aktif;
     }
 
     /// <summary>
@@ -149,6 +155,7 @@ namespace Karhutla
             public int lastGift;
             public int lastHelp;
             public int lastDecay;
+            public int npcStatus;
         }
         [Serializable] private class SaveData { public List<SaveEntry> entries = new List<SaveEntry>(); }
 
@@ -293,6 +300,7 @@ namespace Karhutla
             e.LastDecayDay = s.lastDecay > today ? today : s.lastDecay;
             e.LastGiftDay = s.lastGift > today ? 0 : s.lastGift;
             e.LastHelpDay = s.lastHelp > today ? 0 : s.lastHelp;
+            e.Status = (NpcPopulationState)Mathf.Clamp(s.npcStatus, 0, 3);
 
             if (s.flagsDay == today)
             {
@@ -503,6 +511,10 @@ namespace Karhutla
                     break;
                 }
             }
+            foreach (var npc in NpcController.AllNpcs)
+            {
+                if (npc != null) npc.SetPopulationState(GetNpcStatus(npc.NpcId), "");
+            }
         }
 
         // ---------- Dampak gameplay per tingkat ----------
@@ -661,7 +673,7 @@ namespace Karhutla
                 var id = order[i];
                 var e = entries[id];
                 var tier = TierOf(e.Value);
-                sb.Append("<b>" + e.DisplayName + "</b>  <color=" + TierColor(tier) + ">" + DescribeTier(tier) + "</color>  " + Mathf.RoundToInt(e.Value));
+                sb.Append("<b>" + e.DisplayName + "</b>  " + FormatStatusBadge(e.Status) + "  <color=" + TierColor(tier) + ">" + DescribeTier(tier) + "</color>  " + Mathf.RoundToInt(e.Value));
 
                 if (tier != RelationshipTier.Dekat)
                 {
@@ -692,9 +704,34 @@ namespace Karhutla
                 e.LastGiftDay = 0;
                 e.LastHelpDay = 0;
                 e.LastDecayDay = 0;
+                e.Status = NpcPopulationState.Aktif;
                 ResetDailyFlags(e, today);
             }
             Save();
+        }
+
+        public void SetNpcStatus(string id, NpcPopulationState status)
+        {
+            if (string.IsNullOrEmpty(id) || !entries.TryGetValue(id, out var e)) return;
+            e.Status = status;
+            Save();
+        }
+
+        public NpcPopulationState GetNpcStatus(string id)
+        {
+            if (string.IsNullOrEmpty(id) || !entries.TryGetValue(id, out var e)) return NpcPopulationState.Aktif;
+            return e.Status;
+        }
+
+        public static string FormatStatusBadge(NpcPopulationState status)
+        {
+            switch (status)
+            {
+                case NpcPopulationState.ButuhBantuan: return "<color=#FFAA33>[Butuh Bantuan]</color>";
+                case NpcPopulationState.Mengungsi: return "<color=#88CCFF>[Mengungsi]</color>";
+                case NpcPopulationState.Meninggal: return "<color=#FF5555>[Meninggal]</color>";
+                default: return "<color=#88EE88>[Aktif]</color>";
+            }
         }
 
         public void Save()
@@ -711,7 +748,8 @@ namespace Karhutla
                         id = e.Id, value = e.Value, lastDay = e.LastInteractionDay,
                         flagsDay = e.FlagsDay, talked = e.TalkedToday, dedicated = e.DedicatedToday, bartered = e.BarteredToday, givenGift = e.GivenGiftToday,
                         talkCount = e.TalkCountToday, gained = e.GainedToday, lost = e.LostToday,
-                        lastGift = e.LastGiftDay, lastHelp = e.LastHelpDay, lastDecay = e.LastDecayDay
+                        lastGift = e.LastGiftDay, lastHelp = e.LastHelpDay, lastDecay = e.LastDecayDay,
+                        npcStatus = (int)e.Status
                     });
                 }
                 PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(data));

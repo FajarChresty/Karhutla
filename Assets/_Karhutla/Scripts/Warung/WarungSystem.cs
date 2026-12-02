@@ -53,6 +53,7 @@ namespace Karhutla
         [Range(0f, 1f)] public float demandInfluence = 0.25f;
 
         public bool IsOpen { get; private set; }
+        public bool IsSurvivalBaseMode => DisasterSystem.Instance != null && DisasterSystem.Instance.FireStarted;
         public float SessionTimeLeft { get; private set; }
         public SundayChoice SundayDecision { get; private set; }
 
@@ -101,6 +102,12 @@ namespace Karhutla
         {
             if (!IsOpen || GameState.InputLocked) return;
 
+            if (IsSurvivalBaseMode)
+            {
+                CloseSession("Kebakaran aktif! Warung beralih fungsi menjadi Posko / Markas Survival.", false);
+                return;
+            }
+
             activeCustomers.RemoveAll(c => c == null);
 
             if (SessionTimeLeft > 0f)
@@ -130,6 +137,7 @@ namespace Karhutla
             if (time == null) return null;
 
             if (time.FinalDayEnded) return "Permainan sudah berakhir.";
+            if (IsSurvivalBaseMode) return "Darurat Karhutla: warung menjadi Posko / Markas Survival.";
             if (onlyOpenInMorning && time.Period != TimeOfDay.Pagi) return "Warung hanya buka pada pagi hari.";
             if (sessionDoneDay == time.Day) return "Sesi warung hari ini sudah selesai.";
             if (time.IsSundayToday)
@@ -145,6 +153,7 @@ namespace Karhutla
         public string GetSignPrompt()
         {
             if (IsOpen) return "Tutup Warung (mengakhiri sesi)";
+            if (IsSurvivalBaseMode) return "Posko Survival (Warung nonaktif — pakai Gudang, Kulkas & Rumah)";
             var time = TimeManager.Instance;
             if (time != null && time.IsSundayToday && !time.FinalDayEnded && sessionDoneDay != time.Day && SundayDecision != SundayChoice.Buka
                 && (!onlyOpenInMorning || time.Period == TimeOfDay.Pagi))
@@ -197,6 +206,7 @@ namespace Karhutla
                 customersThisSession = 0;
                 DayReportSystem.LogSession();
                 DayReportSystem.LogActivity("Membuka warung");
+                AudioManager.Instance?.PlayWarungOpen();
 
                 int nasi = WarungStorage.StockFresh(ItemDatabase.Nasi) + (Inventory.Instance != null ? Inventory.Instance.CountFresh(ItemDatabase.Nasi) : 0);
                 int kopi = WarungStorage.StockFresh(ItemDatabase.Kopi) + (Inventory.Instance != null ? Inventory.Instance.CountFresh(ItemDatabase.Kopi) : 0);
@@ -228,6 +238,7 @@ namespace Karhutla
             sessionDoneDay = time != null ? time.Day : -1;
 
             Notifier.Show(message + " Pendapatan hari ini: " + TextFormat.Rupiah(TodayIncome) + ", " + TodayServed + " pesanan selesai.");
+            AudioManager.Instance?.PlayWarungClose();
 
             if (spendTime && time != null)
             {
@@ -360,6 +371,7 @@ namespace Karhutla
             Rate(satisfaction);
 
             activeCustomers.Remove(c);
+            AudioManager.Instance?.PlayCashRegister();
             Notifier.Show("Meja " + tn + " membayar " + TextFormat.Rupiah(price) + "  (kepuasan " + Mathf.RoundToInt(satisfaction) + ")");
             c.Leave(spawnPoint != null ? spawnPoint.position : c.transform.position, true, "Terima kasih!");
         }

@@ -13,6 +13,7 @@ namespace Karhutla
         private Text speakerText;
         private Text lineText;
         private Text hintText;
+        private string lastSpokenLine;
 
         private void Start()
         {
@@ -50,6 +51,11 @@ namespace Karhutla
             speakerText.text = dm.Speaker;
             lineText.text = dm.CurrentLine;
             hintText.text = dm.IsLastLine ? "[E] Selesai" : "[E] Lanjut";
+            if (dm.CurrentLine != lastSpokenLine)
+            {
+                lastSpokenLine = dm.CurrentLine;
+                AudioManager.Instance?.PlayDialogueBlip();
+            }
         }
     }
 }

@@ -1,5 +1,9 @@
 using UnityEngine;
+using UnityEngine.EventSystems;
 using UnityEngine.UI;
+#if ENABLE_INPUT_SYSTEM
+using UnityEngine.InputSystem.UI;
+#endif
 
 namespace Karhutla
 {
@@ -46,7 +50,47 @@ namespace Karhutla
             scaler.matchWidthOrHeight = 0.5f;
 
             go.AddComponent<GraphicRaycaster>();
+            EnsureEventSystem();
             return c;
+        }
+
+        public static void EnsureEventSystem()
+        {
+            if (EventSystem.current != null) return;
+            var esGo = new GameObject("EventSystem (dibuat saat Play)");
+            esGo.AddComponent<EventSystem>();
+#if ENABLE_INPUT_SYSTEM
+            esGo.AddComponent<InputSystemUIInputModule>();
+#else
+            esGo.AddComponent<StandaloneInputModule>();
+#endif
+        }
+
+        public static Button CreateButton(Transform parent, string name, string labelText, Color bgColor, int fontSize = 24, UnityEngine.Events.UnityAction onClick = null)
+        {
+            EnsureEventSystem();
+            var go = new GameObject(name, typeof(RectTransform), typeof(Image), typeof(Button));
+            go.transform.SetParent(parent, false);
+            var img = go.GetComponent<Image>();
+            img.color = bgColor;
+            img.raycastTarget = true;
+
+            var btn = go.GetComponent<Button>();
+            btn.targetGraphic = img;
+            var colors = btn.colors;
+            colors.normalColor = Color.white;
+            colors.highlightedColor = new Color(1.15f, 1.15f, 1.15f, 1f);
+            colors.pressedColor = new Color(0.8f, 0.8f, 0.8f, 1f);
+            colors.disabledColor = new Color(0.5f, 0.5f, 0.5f, 0.5f);
+            btn.colors = colors;
+
+            var txt = CreateText(go.transform, "Label", fontSize, TextAnchor.MiddleCenter, Color.white);
+            txt.fontStyle = FontStyle.Bold;
+            txt.text = labelText;
+            Stretch(txt.rectTransform, 10f, 4f, 10f, 4f);
+
+            if (onClick != null) btn.onClick.AddListener(onClick);
+            return btn;
         }
 
         public static RectTransform CreatePanel(Transform parent, string name, Color color)

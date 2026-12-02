@@ -146,8 +146,9 @@ namespace Karhutla
 
                     avgSocial += val;
                     npcCount++;
+                    string statusText = entry.Status == NpcPopulationState.Aktif ? "" : " [" + entry.Status + "]";
                     relSb.Append("  \u2022 ").Append(name).Append(": ").Append(Mathf.RoundToInt(val))
-                         .Append(" (").Append(tier).Append(")\n");
+                         .Append(" (").Append(tier).Append(")").Append(statusText).Append("\n");
                 }
                 if (npcCount > 0) avgSocial /= npcCount;
             }

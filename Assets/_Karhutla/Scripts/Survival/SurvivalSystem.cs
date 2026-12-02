@@ -38,12 +38,19 @@ namespace Karhutla
         public float smokeDamageThreshold = 60f;
         public float smokeDamageMax = 0.25f;
 
+        [Header("Kondisi Fatal / Game Over (GDD Bab 7.7)")]
+        [Tooltip("Jika true, kehabisan Health saat kebakaran aktif langsung memicu Game Over.")]
+        public bool fatalDuringDisaster = true;
+        [Tooltip("Batas maksimal pingsan di fase damai sebelum memicu Game Over.")]
+        public int maxCollapsesBeforeGameOver = 2;
+
         public float Hunger { get; private set; }
         public float Thirst { get; private set; }
         public float Fatigue { get; private set; }
         public float SmokeExposure { get; private set; }
         public float Health { get; private set; }
         public int MaskMinutesLeft { get; private set; }
+        public int CollapseCount { get; private set; }
         public bool IsMasked => MaskMinutesLeft > 0;
         public bool IsSleeping { get; set; }
 
@@ -64,6 +71,7 @@ namespace Karhutla
         public event Action OnCollapsed;
 
         private Vector3 respawnPosition;
+        private bool lowHealthWarned;
 
         private void Awake()
         {
@@ -148,6 +156,16 @@ namespace Karhutla
             }
             Health = Mathf.Clamp(Health, 0f, 100f);
 
+            if (Health > 0f && Health <= 25f && !lowHealthWarned)
+            {
+                lowHealthWarned = true;
+                Notifier.Show("PERINGATAN KRITIS: Kesehatanmu sangat rendah (" + Mathf.RoundToInt(Health) + "%)! Segera makan, minum, pakai masker, atau istirahat!");
+            }
+            else if (Health > 40f)
+            {
+                lowHealthWarned = false;
+            }
+
             if (Health <= 0f) Collapse();
         }
 
@@ -177,6 +195,7 @@ namespace Karhutla
         public void TakeDamage(float amount, string cause = "")
         {
             if (amount <= 0f) return;
+            AudioManager.Instance?.PlayPlayerDamage();
             Health = Mathf.Clamp(Health - amount, 0f, 100f);
             if (Health <= 0f) Collapse();
         }
@@ -193,15 +212,29 @@ namespace Karhutla
             Thirst = Mathf.Clamp(Thirst - amount, 0f, 100f);
         }
 
-        /// <summary>ASUMSI PROTOTYPE: kalau Health habis, pemain pingsan dan dibawa kembali ke titik awal.</summary>
+        /// <summary>Menangani kondisi Health <= 0: pingsan atau Game Over Survival Failure (GDD Bab 7.7).</summary>
         private void Collapse()
         {
-            Notifier.Show("Kamu pingsan! Warga membawamu kembali ke dekat warung.");
+            CollapseCount++;
+            bool isDisaster = DisasterSystem.Instance != null && DisasterSystem.Instance.FireStarted;
+            bool isFatal = (fatalDuringDisaster && isDisaster) || CollapseCount >= Mathf.Max(1, maxCollapsesBeforeGameOver);
+
+            if (isFatal && EndingManager.Instance != null)
+            {
+                Health = 0f;
+                OnCollapsed?.Invoke();
+                EndingManager.Instance.TriggerEndingScreen("Kondisi fisik gagal bertahan (Survival Failure)");
+                return;
+            }
+
+            int remaining = Mathf.Max(0, maxCollapsesBeforeGameOver - CollapseCount);
+            Notifier.Show("Kamu pingsan! Warga membawamu ke dekat warung. (Batas pingsan tersisa: " + remaining + ")");
             Health = 50f;
             SmokeExposure = 20f;
             Hunger = Mathf.Min(Hunger, 60f);
             Thirst = Mathf.Min(Thirst, 60f);
             Fatigue = Mathf.Min(Fatigue, 60f);
+            lowHealthWarned = false;
 
             if (PlayerController.Instance != null) PlayerController.Instance.TeleportTo(respawnPosition);
             OnCollapsed?.Invoke();

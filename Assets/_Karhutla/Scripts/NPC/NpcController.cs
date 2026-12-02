@@ -66,6 +66,21 @@ namespace Karhutla
         public string helpItemId = "";
         public int helpItemCount = 1;
 
+        [Header("Status Populasi Bencana (GDD Bab 8.2)")]
+        public NpcPopulationState populationState = NpcPopulationState.Aktif;
+        [Tooltip("Jika true, warga dapat mengungsi ke luar desa saat bahaya tinggi dan hubungan rendah.")]
+        public bool canEvacuateOnHighDanger = true;
+        [Tooltip("Jika true, warga rentan terhadap kabut asap/bencana dan bisa membutuhkan bantuan atau meninggal.")]
+        public bool vulnerableToDisaster = false;
+        [Tooltip("ID item yang dibutuhkan untuk menolong warga saat berstatus ButuhBantuan.")]
+        public string assistanceItemId = "masker";
+
+        public static readonly List<NpcController> AllNpcs = new List<NpcController>();
+        public NpcPopulationState PopulationState => populationState;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void ResetStaticNpcs() { AllNpcs.Clear(); }
+
         [Header("Gerakan")]
         public float wanderRadius = 5f;
         public float moveSpeed = 1.6f;
@@ -113,6 +128,7 @@ namespace Karhutla
         {
             var body = GetComponent<Rigidbody>();
             body.isKinematic = true;
+            if (!AllNpcs.Contains(this)) AllNpcs.Add(this);
         }
 
         private void Start()
@@ -123,7 +139,22 @@ namespace Karhutla
             WorldLabel.Create(transform, new Vector3(0f, 1.7f, 0f), npcName, new Color(1f, 0.95f, 0.6f), 0.8f);
 
             barter = GetComponent<BarterTrader>();
-            if (RelationshipSystem.Instance != null) RelationshipSystem.Instance.Register(NpcId, npcName, social);
+            if (RelationshipSystem.Instance != null)
+            {
+                RelationshipSystem.Instance.Register(NpcId, npcName, social);
+                var savedStatus = RelationshipSystem.Instance.GetNpcStatus(NpcId);
+                if (savedStatus != NpcPopulationState.Aktif) SetPopulationState(savedStatus, "");
+            }
+
+            if (DisasterSystem.Instance != null) DisasterSystem.Instance.OnDangerChanged += HandleDangerChanged;
+            if (TimeManager.Instance != null) TimeManager.Instance.OnDayChanged += HandleDayChangedForPopulation;
+        }
+
+        private void OnDestroy()
+        {
+            AllNpcs.Remove(this);
+            if (DisasterSystem.Instance != null) DisasterSystem.Instance.OnDangerChanged -= HandleDangerChanged;
+            if (TimeManager.Instance != null) TimeManager.Instance.OnDayChanged -= HandleDayChangedForPopulation;
         }
 
         private void Update()
@@ -184,17 +215,41 @@ namespace Karhutla
 
         public override string GetPrompt()
         {
+            if (populationState == NpcPopulationState.ButuhBantuan)
+            {
+                var def = ItemDatabase.Get(assistanceItemId);
+                string itemName = def != null ? def.DisplayName : assistanceItemId;
+                return "Tolong " + npcName + " [BUTUH BANTUAN: " + itemName + "]";
+            }
             string rel = RelationshipSystem.Instance != null ? RelationshipSystem.Instance.Describe(NpcId) : "";
             string act = !string.IsNullOrEmpty(CurrentActivity) ? "  [" + CurrentActivity + "]" : "";
             return "Bicara dengan " + npcName + (rel.Length > 0 ? "  (" + rel + ")" : "") + act;
         }
 
-        public override bool CanInteract() { return !talking; }
+        public override bool CanInteract() { return !talking && populationState != NpcPopulationState.Mengungsi && populationState != NpcPopulationState.Meninggal; }
 
-        // [E] Percakapan biasa. GDD 4.1: tidak memakai sesi waktu (biaya diatur di TimeManager.costs).
+        // [E] Percakapan biasa (atau menolong warga jika ButuhBantuan). GDD 4.1: tidak memakai sesi waktu (biaya diatur di TimeManager.costs).
         public override void Interact()
         {
-            if (talking || DialogueManager.Instance == null) return;
+            if (!CanInteract() || DialogueManager.Instance == null) return;
+
+            if (populationState == NpcPopulationState.ButuhBantuan)
+            {
+                var inv = Inventory.Instance;
+                var def = ItemDatabase.Get(assistanceItemId);
+                string itemName = def != null ? def.DisplayName : assistanceItemId;
+                if (inv != null && inv.CountFresh(assistanceItemId) > 0)
+                {
+                    inv.Remove(assistanceItemId, 1);
+                    SetPopulationState(NpcPopulationState.Aktif, "ditolong pemain");
+                    if (RelationshipSystem.Instance != null)
+                        ApplyRelationship(RelationshipSystem.Instance.Modify(NpcId, 15f, "menolong saat bencana"));
+                    DayReportSystem.LogActivity("Menolong " + npcName + " dengan " + itemName);
+                    Notifier.Show("Kamu memberikan " + itemName + " kepada " + npcName + ". Kondisinya kini membaik!");
+                    return;
+                }
+                Notifier.Show(npcName + " membutuhkan " + itemName + " untuk bertahan dari asap/bencana!");
+            }
 
             var time = TimeManager.Instance;
             var activities = TimeActivityManager.Instance;
@@ -217,7 +272,7 @@ namespace Karhutla
             var rel = RelationshipSystem.Instance;
             if (rel != null && !rel.WillingToSpendTime(NpcId)) return npcName + " belum mau menghabiskan waktu denganmu (hubungan Dingin)";
             string note = rel != null && rel.AlreadySpentTimeToday(NpcId) ? "  - hari ini tidak menambah hubungan lagi" : "";
-            return "Habiskan waktu bersama " + npcName + " (1 sesi)" + note;
+            return "Aktivitas bersama " + npcName + " (1 sesi)" + note;
         }
 
         // [R] Barter (hanya jika warga ini punya BarterTrader). Ketersediaan (masa bencana) dicek BarterManager.
@@ -313,6 +368,12 @@ namespace Karhutla
                 return;
             }
 
+            if (SocialActivityManager.Instance != null)
+            {
+                SocialActivityManager.Instance.Open(this);
+                return;
+            }
+
             TimeCost cost = time.CostFromSections(time.costs.dedicatedTimeSections);
             activities.Request(
                 "Habiskan waktu bersama " + npcName,
@@ -324,6 +385,71 @@ namespace Karhutla
                     StartBondingDialogue();
                 });
         }
+
+        /// <summary>Mengubah status populasi NPC saat bencana (GDD Bab 8.2).</summary>
+        public void SetPopulationState(NpcPopulationState newState, string reason = "")
+        {
+            if (populationState == newState) return;
+            populationState = newState;
+
+            if (RelationshipSystem.Instance != null)
+                RelationshipSystem.Instance.SetNpcStatus(NpcId, newState);
+
+            if (newState == NpcPopulationState.Mengungsi || newState == NpcPopulationState.Meninggal)
+            {
+                string msg = newState == NpcPopulationState.Mengungsi
+                    ? npcName + " telah mengungsi keluar desa karena bencana."
+                    : npcName + " dilaporkan meninggal dunia akibat bencana.";
+                if (!string.IsNullOrEmpty(reason)) msg += " (" + reason + ")";
+                Notifier.Show(msg);
+                DayReportSystem.LogActivity(msg);
+                gameObject.SetActive(false);
+            }
+            else
+            {
+                gameObject.SetActive(true);
+                if (newState == NpcPopulationState.ButuhBantuan)
+                {
+                    var def = ItemDatabase.Get(assistanceItemId);
+                    string itemName = def != null ? def.DisplayName : assistanceItemId;
+                    Notifier.Show(npcName + " membutuhkan bantuan segera (" + itemName + ")!");
+                }
+            }
+        }
+
+        private void HandleDangerChanged(DangerLevel level)
+        {
+            if (populationState == NpcPopulationState.Mengungsi || populationState == NpcPopulationState.Meninggal) return;
+            var rel = RelationshipSystem.Instance;
+            float val = rel != null ? rel.GetValue(NpcId) : 25f;
+
+            if (level >= DangerLevel.Bahaya && populationState == NpcPopulationState.Aktif && vulnerableToDisaster && val < 35f)
+            {
+                SetPopulationState(NpcPopulationState.ButuhBantuan, "dampak kabut asap");
+            }
+            else if (level >= DangerLevel.Kritis && populationState == NpcPopulationState.Aktif && canEvacuateOnHighDanger && val < 20f)
+            {
+                SetPopulationState(NpcPopulationState.Mengungsi, "situasi kritis");
+            }
+        }
+
+        private void HandleDayChangedForPopulation(int day)
+        {
+            if (populationState != NpcPopulationState.ButuhBantuan) return;
+            var dis = DisasterSystem.Instance;
+            if (dis == null || dis.CurrentDanger < DangerLevel.Bahaya) return;
+
+            if (dis.CurrentDanger >= DangerLevel.Kritis)
+            {
+                if (canEvacuateOnHighDanger)
+                    SetPopulationState(NpcPopulationState.Mengungsi, "tidak tertolong saat kritis");
+                else if (vulnerableToDisaster)
+                    SetPopulationState(NpcPopulationState.Meninggal, "tidak tertolong saat kritis");
+            }
+        }
+
+        public void NotifyRelationshipChange(float change) => ApplyRelationship(change);
+        public void TriggerBondingAfterActivity() => StartBondingDialogue();
 
         // Cerita khusus setelah waktu bersama: hanya untuk hubungan Teman ke atas.
         private void StartBondingDialogue()

@@ -321,6 +321,24 @@ namespace Karhutla.EditorTools
             CreateWaterSource(hazardsRoot, "Sumur Gali Balai Desa", new Vector3(-6f, 0f, 8f));
             CreateWaterSource(hazardsRoot, "Sumber Air Kanal Gambut", new Vector3(36f, 0f, 14f));
 
+            // 3. Podium Aksi Protes Warga di Balai Desa (GDD Bab 4.3 & 7.6)
+            var protestGo = Prim(PrimitiveType.Cube, "Podium Aksi Protes", storyObjects, new Vector3(3.5f, 0.55f, 20f), new Vector3(1.2f, 1.1f, 0.8f), sign, true);
+            var protestSpot = protestGo.AddComponent<ProtestEventSpot>();
+            protestSpot.interactRange = 2.6f;
+            AddLabel(storyObjects, new Vector3(3.5f, 1.6f, 20f), "Aksi Protes Warga", new Color(1f, 0.65f, 0.2f), 0.65f);
+
+            // 4. Zona Larangan Hutan Dalam / Titik Api (GDD Bab 4.3 & 8.3)
+            var forestGate = new GameObject("Zona_Larangan_Hutan_Dalam");
+            forestGate.transform.SetParent(hazardsRoot, false);
+            forestGate.transform.position = new Vector3(0f, 1.5f, 44f);
+            var gateCol = forestGate.AddComponent<BoxCollider>();
+            gateCol.isTrigger = true;
+            gateCol.size = new Vector3(80f, 5f, 10f);
+            var gateZone = forestGate.AddComponent<ForestRestrictionZone>();
+            gateZone.zoneName = "Zona Hutan Dalam (Titik Api)";
+            gateZone.pushBackDistance = 4f;
+            AddLabel(forestGate.transform, new Vector3(0f, 2.2f, -4f), "Batas Hutan Dalam (Waspada Karhutla)", new Color(1f, 0.35f, 0.2f), 0.8f);
+
             // ---------- NPC Roster (15 Karakter Bernama & Jadwal - GDD Bab 6 & 8) ----------
             var npcs = new GameObject("NPC").transform;
             VillageRosterBuilder.BuildRoster(npcs, npcMats);
@@ -435,6 +453,7 @@ namespace Karhutla.EditorTools
             dayNight.targetCamera = cam;
 
             Child(systems, "Inventory").AddComponent<Inventory>();
+            Child(systems, "AudioManager").AddComponent<AudioManager>();
             var survival = Child(systems, "SurvivalSystem").AddComponent<SurvivalSystem>();
             survival.hungerPerHour = 2.5f;
             survival.thirstPerHour = 3.75f;
@@ -472,6 +491,7 @@ namespace Karhutla.EditorTools
             Child(systems, "ShopManager").AddComponent<ShopManager>();
             Child(systems, "BarterManager").AddComponent<BarterManager>();
             Child(systems, "RelationshipSystem").AddComponent<RelationshipSystem>();
+            Child(systems, "SocialActivityManager").AddComponent<SocialActivityManager>();
             Child(systems, "CommunityEventManager").AddComponent<CommunityEventManager>();
             Child(systems, "GiftManager").AddComponent<GiftManager>();
             Child(systems, "GameSaveSystem").AddComponent<GameSaveSystem>();
@@ -501,6 +521,7 @@ namespace Karhutla.EditorTools
             uiGo.AddComponent<MenuScreenUI>();
             uiGo.AddComponent<RelationshipUI>();
             uiGo.AddComponent<EndingScreenUI>();
+            uiGo.AddComponent<GameMenuUI>();
 
             // ---------- Simpan ----------
             EditorSceneManager.SaveScene(scene, ScenePath);

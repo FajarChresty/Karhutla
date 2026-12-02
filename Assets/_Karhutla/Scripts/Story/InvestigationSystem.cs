@@ -67,9 +67,15 @@ namespace Karhutla
         private readonly HashSet<string> collectedClueIds = new HashSet<string>();
 
         public bool CorruptionExposed { get; private set; }
+        public int ProtestCount { get; private set; }
         public int ClueCount => collectedClueIds.Count;
         public int TotalClues => AllClues.Length;
         public bool CanExpose => ClueCount >= 3 && !CorruptionExposed;
+
+        public void RecordProtest()
+        {
+            ProtestCount++;
+        }
 
         public event Action<ClueData> OnClueFound;
         public event Action OnCorruptionExposed;
