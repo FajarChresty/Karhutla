@@ -5,6 +5,7 @@ using UnityEngine;
 
 namespace Karhutla
 {
+    // [NOTE - Fase Kebakaran] Status populasi warga selama bencana untuk UI Relasi, Ending, dan Save/Load.
     /// <summary>Status populasi warga saat bencana (GDD Bab 8.2).</summary>
     public enum NpcPopulationState { Aktif, ButuhBantuan, Mengungsi, Meninggal }
 

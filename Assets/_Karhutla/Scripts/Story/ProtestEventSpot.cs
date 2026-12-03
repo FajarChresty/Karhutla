@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace Karhutla
 {
+    // [NOTE - Fase Kebakaran] Event protes warga di Balai Desa setelah isu korupsi mencuat.
     /// <summary>
     /// Titik interaktif Aksi Protes Warga di Balai Desa (GDD Bab 4.3, 7.6).
     /// Tersedia setelah insiden korupsi mencuat (Hari >= 30 atau sudah ada bukti penyelidikan).
@@ -65,29 +66,31 @@ namespace Karhutla
             activities.Request(
                 "Aksi Protes Warga di Balai Desa",
                 cost,
-                afterSpend: () =>
+                afterSpend: () => ApplyProtestEffects(tm));
+        }
+
+        private void ApplyProtestEffects(TimeManager tm)
+        {
+            lastProtestDay = tm.Day;
+            if (SurvivalSystem.Instance != null)
+                SurvivalSystem.Instance.AddFatigue(fatigueCost);
+
+            if (InvestigationSystem.Instance != null)
+                InvestigationSystem.Instance.RecordProtest();
+
+            if (RelationshipSystem.Instance != null)
+            {
+                foreach (string id in RelationshipSystem.Instance.RegisteredIds)
                 {
-                    lastProtestDay = tm.Day;
-                    if (SurvivalSystem.Instance != null)
-                        SurvivalSystem.Instance.AddFatigue(fatigueCost);
+                    // Mandor Tejo tidak senang dengan aksi protes
+                    float delta = id.Contains("Mandor") ? -4f : relationshipBoost;
+                    RelationshipSystem.Instance.Modify(id, delta, "aksi protes warga");
+                }
+            }
 
-                    if (InvestigationSystem.Instance != null)
-                        InvestigationSystem.Instance.RecordProtest();
-
-                    if (RelationshipSystem.Instance != null)
-                    {
-                        foreach (string id in RelationshipSystem.Instance.RegisteredIds)
-                        {
-                            // Mandor Tejo tidak senang dengan aksi protes
-                            float delta = id.Contains("Mandor") ? -4f : relationshipBoost;
-                            RelationshipSystem.Instance.Modify(id, delta, "aksi protes warga");
-                        }
-                    }
-
-                    AudioManager.Instance?.PlayUiClick();
-                    DayReportSystem.LogActivity("Mengikuti Aksi Protes Warga di Balai Desa");
-                    Notifier.Show("Aksi protes berjalan tertib! Dukungan warga menguat untuk menuntut keadilan.");
-                });
+            AudioManager.Instance?.PlayUiClick();
+            DayReportSystem.LogActivity("Mengikuti Aksi Protes Warga di Balai Desa");
+            Notifier.Show("Aksi protes berjalan tertib! Dukungan warga menguat untuk menuntut keadilan.");
         }
     }
 }

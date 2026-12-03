@@ -3,6 +3,7 @@ using UnityEngine;
 
 namespace Karhutla
 {
+    // [NOTE - Aktivitas Sosial] Penambahan opsi aktivitas sosial spesifik bersama NPC (Makan, Olahraga, Bermain, Ronda Malam, Jalan Santai).
     /// <summary>
     /// Menu variasi aktivitas sosial bersama NPC (GDD Bab 4.1 & 6.3).
     /// Menggantikan aksi generik "Habiskan waktu bersama" dengan pilihan aktivitas spesifik:
@@ -213,9 +214,7 @@ namespace Karhutla
             var surv = SurvivalSystem.Instance;
             if (surv == null) return;
 
-            if (opt.hungerDelta > 0f)
-                surv.RestoreState(surv.Hunger + opt.hungerDelta, surv.Thirst, surv.Fatigue, surv.SmokeExposure, surv.Health, surv.MaskMinutesLeft);
-            else if (opt.hungerDelta < 0f)
+            if (opt.hungerDelta != 0f)
                 surv.RestoreState(surv.Hunger + opt.hungerDelta, surv.Thirst, surv.Fatigue, surv.SmokeExposure, surv.Health, surv.MaskMinutesLeft);
 
             if (opt.thirstDelta > 0f)

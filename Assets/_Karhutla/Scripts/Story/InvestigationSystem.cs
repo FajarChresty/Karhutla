@@ -67,6 +67,7 @@ namespace Karhutla
         private readonly HashSet<string> collectedClueIds = new HashSet<string>();
 
         public bool CorruptionExposed { get; private set; }
+        // [NOTE - Fase Kebakaran] Pencatatan jumlah partisipasi aksi protes warga.
         public int ProtestCount { get; private set; }
         public int ClueCount => collectedClueIds.Count;
         public int TotalClues => AllClues.Length;

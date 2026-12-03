@@ -2,6 +2,7 @@ using UnityEngine;
 
 namespace Karhutla
 {
+    // [NOTE - Fase Kebakaran] Pembatasan akses ke area hutan dalam / titik api tanpa perlindungan masker.
     /// <summary>
     /// Zona Larangan / Gerbang Pembatasan Akses Area Hutan Dalam (GDD Bab 4.3 & 8.3).
     /// Memperingatkan dan menahan pemain jika masuk ke zona api/hutan dalam tanpa perlindungan masker
@@ -43,32 +44,48 @@ namespace Karhutla
             var player = other.GetComponent<PlayerController>();
             if (player == null) return;
 
+            if (CanEnterZone(out string denyReason, out bool warnOnly)) return;
+
+            if (warnOnly)
+            {
+                if (Time.unscaledTime - lastWarnTime > 5f)
+                {
+                    lastWarnTime = Time.unscaledTime;
+                    Notifier.Show(denyReason);
+                }
+                return;
+            }
+
+            DenyEntry(player, denyReason);
+        }
+
+        private bool CanEnterZone(out string reason, out bool warnOnly)
+        {
+            reason = null;
+            warnOnly = false;
+
             var dis = DisasterSystem.Instance;
             var surv = SurvivalSystem.Instance;
             var inv = InvestigationSystem.Instance;
 
+            if (inv != null && inv.ClueCount < minCluesToEnterDeepForest)
+            {
+                reason = zoneName + " belum aman dijelajahi! Kumpulkan minimal " + minCluesToEnterDeepForest + " bukti penyelidikan terlebih dahulu.";
+                return false;
+            }
+
             bool fireActive = dis != null && dis.FireStarted;
             bool hasMask = surv != null && surv.IsMasked;
-            bool enoughClues = inv == null || inv.ClueCount >= minCluesToEnterDeepForest;
-
-            if (!enoughClues)
-            {
-                DenyEntry(player, zoneName + " belum aman dijelajahi! Kumpulkan minimal " + minCluesToEnterDeepForest + " bukti penyelidikan terlebih dahulu.");
-                return;
-            }
-
             if (fireActive && requireMaskDuringFire && !hasMask)
             {
-                if (blockWithoutMask)
-                {
-                    DenyEntry(player, "DILARANG MASUK: " + zoneName + " dipenuhi asap tebal! Gunakan Masker terlebih dahulu.");
-                }
-                else if (Time.unscaledTime - lastWarnTime > 5f)
-                {
-                    lastWarnTime = Time.unscaledTime;
-                    Notifier.Show("PERINGATAN: Memasuki " + zoneName + " tanpa Masker sangat berbahaya!");
-                }
+                warnOnly = !blockWithoutMask;
+                reason = blockWithoutMask
+                    ? "DILARANG MASUK: " + zoneName + " dipenuhi asap tebal! Gunakan Masker terlebih dahulu."
+                    : "PERINGATAN: Memasuki " + zoneName + " tanpa Masker sangat berbahaya!";
+                return false;
             }
+
+            return true;
         }
 
         private void DenyEntry(PlayerController player, string message)

@@ -66,6 +66,7 @@ namespace Karhutla
         public string helpItemId = "";
         public int helpItemCount = 1;
 
+        // [NOTE - Fase Kebakaran] Status & perubahan populasi NPC selama kebakaran (Aktif, ButuhBantuan, Mengungsi, Meninggal).
         [Header("Status Populasi Bencana (GDD Bab 8.2)")]
         public NpcPopulationState populationState = NpcPopulationState.Aktif;
         [Tooltip("Jika true, warga dapat mengungsi ke luar desa saat bahaya tinggi dan hubungan rendah.")]

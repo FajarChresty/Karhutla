@@ -146,6 +146,7 @@ namespace Karhutla
 
                     avgSocial += val;
                     npcCount++;
+                    // [NOTE - Fase Kebakaran] Tampilkan status populasi NPC (Mengungsi/ButuhBantuan/Meninggal) di layar Ending.
                     string statusText = entry.Status == NpcPopulationState.Aktif ? "" : " [" + entry.Status + "]";
                     relSb.Append("  \u2022 ").Append(name).Append(": ").Append(Mathf.RoundToInt(val))
                          .Append(" (").Append(tier).Append(")").Append(statusText).Append("\n");

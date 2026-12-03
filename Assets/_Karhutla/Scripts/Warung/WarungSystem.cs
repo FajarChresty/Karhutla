@@ -53,6 +53,7 @@ namespace Karhutla
         [Range(0f, 1f)] public float demandInfluence = 0.25f;
 
         public bool IsOpen { get; private set; }
+        // [NOTE - Fase Kebakaran] Warung otomatis beralih menjadi Posko/Base Survival saat kebakaran hutan dimulai.
         public bool IsSurvivalBaseMode => DisasterSystem.Instance != null && DisasterSystem.Instance.FireStarted;
         public float SessionTimeLeft { get; private set; }
         public SundayChoice SundayDecision { get; private set; }
@@ -101,12 +102,7 @@ namespace Karhutla
         private void Update()
         {
             if (!IsOpen || GameState.InputLocked) return;
-
-            if (IsSurvivalBaseMode)
-            {
-                CloseSession("Kebakaran aktif! Warung beralih fungsi menjadi Posko / Markas Survival.", false);
-                return;
-            }
+            if (EnforceSurvivalBaseTransition()) return;
 
             activeCustomers.RemoveAll(c => c == null);
 
@@ -129,6 +125,13 @@ namespace Karhutla
         }
 
         // ================= Buka / tutup =================
+
+        private bool EnforceSurvivalBaseTransition()
+        {
+            if (!IsSurvivalBaseMode) return false;
+            CloseSession("Kebakaran aktif! Warung beralih fungsi menjadi Posko / Markas Survival.", false);
+            return true;
+        }
 
         /// <summary>Alasan warung belum bisa dibuka sekarang, atau null jika boleh dibuka.</summary>
         public string OpenBlockReason()
