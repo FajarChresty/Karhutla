@@ -99,19 +99,19 @@ namespace Karhutla
                     CloseAllMenus();
                     return;
                 }
+            }
 
-                if (currentPage == MenuPage.None && CanOpenPauseMenu())
-                {
-                    AudioManager.Instance?.PlayUiClick();
-                    OpenPauseMenu();
-                    return;
-                }
+            if (currentPage == MenuPage.None && GameInput.PausePressed && CanOpenPauseMenu())
+            {
+                AudioManager.Instance?.PlayUiClick();
+                OpenPauseMenu();
             }
         }
 
         private bool CanOpenPauseMenu()
         {
             if (GameState.InputLocked) return false;
+            if (Time.frameCount == GameState.LockChangedFrame) return false;
             if (!MenuScreenRegistry.IsFree(null)) return false;
             if (DialogueManager.Instance != null && DialogueManager.Instance.IsActive) return false;
             if (TimeActivityManager.Instance != null && TimeActivityManager.Instance.IsPending) return false;

@@ -68,6 +68,10 @@ namespace Karhutla
         // Sesi 6: Bahaya Lingkungan Tambahan (GDD Bab 8.4)
         public List<string> stabilizedHazards = new List<string>();
         public List<string> protectedWaterSources = new List<string>();
+
+        // Status sinematik storyline
+        public bool day40Played;
+        public bool day75Played;
     }
 
     /// <summary>
@@ -265,6 +269,13 @@ namespace Karhutla
                         d.protectedWaterSources.Add(water.sourceName);
                 }
 
+                // Status sinematik storyline
+                if (ScriptedStorylineEventManager.Instance != null)
+                {
+                    d.day40Played = ScriptedStorylineEventManager.Instance.Day40Played;
+                    d.day75Played = ScriptedStorylineEventManager.Instance.Day75Played;
+                }
+
                 PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(d));
                 PlayerPrefs.Save();
                 if (!silent) Notifier.Show("Permainan disimpan (Hari " + d.day + ").");
@@ -396,6 +407,12 @@ namespace Karhutla
                     {
                         if (water != null) water.RestoreState(d.protectedWaterSources.Contains(water.sourceName));
                     }
+                }
+
+                // 14. Status sinematik storyline
+                if (ScriptedStorylineEventManager.Instance != null)
+                {
+                    ScriptedStorylineEventManager.Instance.RestoreState(d.day40Played, d.day75Played);
                 }
 
                 if (!silent) Notifier.Show("Permainan dimuat (Hari " + d.day + ").");

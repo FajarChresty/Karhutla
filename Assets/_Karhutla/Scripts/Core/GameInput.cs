@@ -33,7 +33,10 @@ namespace Karhutla
         public static bool SecondaryInteractPressed => Down(Key.Q);
         public static bool ConfirmPressed => Down(Key.E);
         public static bool EscapePressed => Down(Key.Escape);
-        public static bool CancelPressed => Down(Key.Escape) || Down(Key.Q);
+        /// <summary>Menutup dialog/UI yang sedang terbuka (Q selalu menutup; Esc menutup jika UI/input sedang terkunci).</summary>
+        public static bool CancelPressed => Down(Key.Q) || (Down(Key.Escape) && GameState.InputLocked);
+        /// <summary>Membuka Pause Menu saat pemain bebas berjalan (tidak ada UI/dialog terbuka).</summary>
+        public static bool PausePressed => Down(Key.Escape) && !GameState.InputLocked && Time.frameCount != GameState.LockChangedFrame;
 
         // Tahap 2: kamera 4 arah, aksi ketiga, menu penyimpanan/barter, panel info.
         public static bool CameraLeftPressed => Down(Key.Z);
@@ -111,7 +114,10 @@ namespace Karhutla
         public static bool SecondaryInteractPressed => Input.GetKeyDown(KeyCode.Q);
         public static bool ConfirmPressed => Input.GetKeyDown(KeyCode.E);
         public static bool EscapePressed => Input.GetKeyDown(KeyCode.Escape);
-        public static bool CancelPressed => Input.GetKeyDown(KeyCode.Escape) || Input.GetKeyDown(KeyCode.Q);
+        /// <summary>Menutup dialog/UI yang sedang terbuka (Q selalu menutup; Esc menutup jika UI/input sedang terkunci).</summary>
+        public static bool CancelPressed => Input.GetKeyDown(KeyCode.Q) || (Input.GetKeyDown(KeyCode.Escape) && GameState.InputLocked);
+        /// <summary>Membuka Pause Menu saat pemain bebas berjalan (tidak ada UI/dialog terbuka).</summary>
+        public static bool PausePressed => Input.GetKeyDown(KeyCode.Escape) && !GameState.InputLocked && Time.frameCount != GameState.LockChangedFrame;
 
         // Tahap 2: kamera 4 arah, aksi ketiga, menu penyimpanan/barter, panel info.
         public static bool CameraLeftPressed => Input.GetKeyDown(KeyCode.Z);

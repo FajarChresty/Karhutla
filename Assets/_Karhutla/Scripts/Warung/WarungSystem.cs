@@ -53,8 +53,15 @@ namespace Karhutla
         [Range(0f, 1f)] public float demandInfluence = 0.25f;
 
         public bool IsOpen { get; private set; }
-        // [NOTE - Fase Kebakaran] Warung otomatis beralih menjadi Posko/Base Survival saat kebakaran hutan dimulai.
-        public bool IsSurvivalBaseMode => DisasterSystem.Instance != null && DisasterSystem.Instance.FireStarted;
+        // [NOTE - Fase Kebakaran] Warung otomatis beralih menjadi Posko/Base Survival di paruh kedua (sinkron dengan BankruptcySystem).
+        public bool IsSurvivalBaseMode
+        {
+            get
+            {
+                int day = TimeManager.Instance != null ? TimeManager.Instance.Day : 0;
+                return DisasterSystem.IsSecondHalf(day);
+            }
+        }
         public float SessionTimeLeft { get; private set; }
         public SundayChoice SundayDecision { get; private set; }
 
@@ -85,7 +92,7 @@ namespace Karhutla
             time.OnPeriodChanged += HandlePeriodChanged;
             time.OnTimeSkipped += HandleTimeSkipped;
 
-            if (time.IsSundayToday) PromptSunday();
+            if (!IsSurvivalBaseMode && time.IsSundayToday) PromptSunday();
         }
 
         private void OnDestroy()
@@ -270,13 +277,13 @@ namespace Karhutla
             SundayDecision = SundayChoice.Belum;
             var time = TimeManager.Instance;
             // Selama time skip tidak ada pop-up; pilihan Minggu ditanyakan sekali di hari tujuan (HandleTimeSkipped).
-            if (time != null && !time.IsSkipping && time.IsSunday(day)) PromptSunday();
+            if (!IsSurvivalBaseMode && time != null && !time.IsSkipping && time.IsSunday(day)) PromptSunday();
         }
 
         private void HandleTimeSkipped(int from, int to)
         {
             var time = TimeManager.Instance;
-            if (time != null && time.IsSundayToday) PromptSunday();
+            if (!IsSurvivalBaseMode && time != null && time.IsSundayToday) PromptSunday();
         }
 
         // ================= Hari Minggu =================

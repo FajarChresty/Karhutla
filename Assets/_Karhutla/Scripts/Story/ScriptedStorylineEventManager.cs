@@ -66,6 +66,16 @@ namespace Karhutla
         private bool day40Played = false;
         private bool day75Played = false;
 
+        public bool Day40Played => day40Played;
+        public bool Day75Played => day75Played;
+
+        /// <summary>Pulihkan status sinematik yang sudah pernah diputar dari data simpan.</summary>
+        public void RestoreState(bool day40, bool day75)
+        {
+            day40Played = day40;
+            day75Played = day75;
+        }
+
         private void Awake()
         {
             if (Instance != null && Instance != this)

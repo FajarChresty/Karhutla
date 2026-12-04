@@ -44,6 +44,14 @@ namespace Karhutla
         /// <summary>Hari mulai api menurut timeline (default 60).</summary>
         public int FireStartDay { get { return timeline != null ? timeline.fireStartDay : 60; } }
 
+        /// <summary>Patokan tunggal transisi paruh kedua: true jika api sudah dimulai atau hari sudah mencapai FireStartDay.</summary>
+        public static bool IsSecondHalf(int day)
+        {
+            var disaster = Instance;
+            if (disaster != null) return disaster.FireStarted || day >= disaster.FireStartDay;
+            return day >= 60;
+        }
+
         public event Action<DangerLevel> OnDangerChanged;
 
         private static readonly string[] Compass =

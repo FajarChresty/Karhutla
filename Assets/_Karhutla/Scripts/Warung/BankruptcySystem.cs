@@ -62,12 +62,9 @@ namespace Karhutla
         /// </summary>
         public void EvaluateFinancialHealth(int day)
         {
-            var time = TimeManager.Instance;
-            var disaster = DisasterSystem.Instance;
-
             // Kebangkrutan warung hanya menjadi penalti di paruh pertama (GDD 5.5: "first-half failure condition")
-            int fireStartDay = disaster != null ? disaster.FireStartDay : 60;
-            if (day >= fireStartDay)
+            // Memakai patokan tunggal DisasterSystem.IsSecondHalf yang juga dipakai WarungSystem.
+            if (DisasterSystem.IsSecondHalf(day))
             {
                 IsInFinancialCrisis = false;
                 ConsecutiveCriticalDays = 0;
