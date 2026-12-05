@@ -71,14 +71,14 @@ namespace Karhutla
             get { var m = Mouse.current; return m != null ? m.delta.ReadValue() : Vector2.zero; }
         }
 
-        // Tombol DEBUG (hanya untuk pengujian, bukan mekanik game).
-        public static bool DebugFirePressed => Down(Key.F);
-        public static bool DebugTimeUnitPressed => Down(Key.T);
-        public static bool DebugNextSectionPressed => Down(Key.Y);
-        public static bool DebugNextDayPressed => Down(Key.U);
-        public static bool DebugPlotSkipPressed => Down(Key.P);
-        public static bool DebugEventDay40Pressed => Down(Key.F7);
-        public static bool DebugEventDay75Pressed => Down(Key.F8);
+        // Tombol DEBUG (hanya untuk pengujian, bukan mekanik game; dibatasi oleh GameState.DebugShortcutsEnabled).
+        public static bool DebugFirePressed => GameState.DebugShortcutsEnabled && Down(Key.F);
+        public static bool DebugTimeUnitPressed => GameState.DebugShortcutsEnabled && Down(Key.T);
+        public static bool DebugNextSectionPressed => GameState.DebugShortcutsEnabled && Down(Key.Y);
+        public static bool DebugNextDayPressed => GameState.DebugShortcutsEnabled && Down(Key.U);
+        public static bool DebugPlotSkipPressed => GameState.DebugShortcutsEnabled && Down(Key.P);
+        public static bool DebugEventDay40Pressed => GameState.DebugShortcutsEnabled && Down(Key.F7);
+        public static bool DebugEventDay75Pressed => GameState.DebugShortcutsEnabled && Down(Key.F8);
         public static bool CategoryNextPressed => Down(Key.Tab) || Down(Key.D) || Down(Key.RightArrow);
         public static bool CategoryPrevPressed => Down(Key.A) || Down(Key.LeftArrow);
         public static bool EnterPressed => Down(Key.Enter) || Down(Key.NumpadEnter);
@@ -86,9 +86,9 @@ namespace Karhutla
         // Barter: ubah jumlah barang yang diminta. Debug hubungan sosial: ] naik, [ turun, \ reset semua.
         public static bool MenuUpPressed => Down(Key.UpArrow);
         public static bool MenuDownPressed => Down(Key.DownArrow);
-        public static bool DebugRelationUpPressed => Down(Key.RightBracket);
-        public static bool DebugRelationDownPressed => Down(Key.LeftBracket);
-        public static bool DebugRelationResetPressed => Down(Key.Backslash);
+        public static bool DebugRelationUpPressed => GameState.DebugShortcutsEnabled && Down(Key.RightBracket);
+        public static bool DebugRelationDownPressed => GameState.DebugShortcutsEnabled && Down(Key.LeftBracket);
+        public static bool DebugRelationResetPressed => GameState.DebugShortcutsEnabled && Down(Key.Backslash);
 
         // Aksi keempat (hadiah), kunci kamera mouse, simpan/muat.
         public static bool QuaternaryInteractPressed => Down(Key.H);
@@ -135,14 +135,14 @@ namespace Karhutla
         public static bool CameraDragHeld => Input.GetMouseButton(1) || Input.GetMouseButton(2);
         public static Vector2 MouseDelta => new Vector2(Input.GetAxisRaw("Mouse X"), Input.GetAxisRaw("Mouse Y"));
 
-        // Tombol DEBUG (hanya untuk pengujian, bukan mekanik game).
-        public static bool DebugFirePressed => Input.GetKeyDown(KeyCode.F);
-        public static bool DebugTimeUnitPressed => Input.GetKeyDown(KeyCode.T);
-        public static bool DebugNextSectionPressed => Input.GetKeyDown(KeyCode.Y);
-        public static bool DebugNextDayPressed => Input.GetKeyDown(KeyCode.U);
-        public static bool DebugPlotSkipPressed => Input.GetKeyDown(KeyCode.P);
-        public static bool DebugEventDay40Pressed => Input.GetKeyDown(KeyCode.F7);
-        public static bool DebugEventDay75Pressed => Input.GetKeyDown(KeyCode.F8);
+        // Tombol DEBUG (hanya untuk pengujian, bukan mekanik game; dibatasi oleh GameState.DebugShortcutsEnabled).
+        public static bool DebugFirePressed => GameState.DebugShortcutsEnabled && Input.GetKeyDown(KeyCode.F);
+        public static bool DebugTimeUnitPressed => GameState.DebugShortcutsEnabled && Input.GetKeyDown(KeyCode.T);
+        public static bool DebugNextSectionPressed => GameState.DebugShortcutsEnabled && Input.GetKeyDown(KeyCode.Y);
+        public static bool DebugNextDayPressed => GameState.DebugShortcutsEnabled && Input.GetKeyDown(KeyCode.U);
+        public static bool DebugPlotSkipPressed => GameState.DebugShortcutsEnabled && Input.GetKeyDown(KeyCode.P);
+        public static bool DebugEventDay40Pressed => GameState.DebugShortcutsEnabled && Input.GetKeyDown(KeyCode.F7);
+        public static bool DebugEventDay75Pressed => GameState.DebugShortcutsEnabled && Input.GetKeyDown(KeyCode.F8);
         public static bool CategoryNextPressed => Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.D) || Input.GetKeyDown(KeyCode.RightArrow);
         public static bool CategoryPrevPressed => Input.GetKeyDown(KeyCode.A) || Input.GetKeyDown(KeyCode.LeftArrow);
         public static bool EnterPressed => Input.GetKeyDown(KeyCode.Return);
@@ -150,9 +150,9 @@ namespace Karhutla
         // Barter: ubah jumlah barang yang diminta. Debug hubungan sosial: ] naik, [ turun, \ reset semua.
         public static bool MenuUpPressed => Input.GetKeyDown(KeyCode.UpArrow);
         public static bool MenuDownPressed => Input.GetKeyDown(KeyCode.DownArrow);
-        public static bool DebugRelationUpPressed => Input.GetKeyDown(KeyCode.RightBracket);
-        public static bool DebugRelationDownPressed => Input.GetKeyDown(KeyCode.LeftBracket);
-        public static bool DebugRelationResetPressed => Input.GetKeyDown(KeyCode.Backslash);
+        public static bool DebugRelationUpPressed => GameState.DebugShortcutsEnabled && Input.GetKeyDown(KeyCode.RightBracket);
+        public static bool DebugRelationDownPressed => GameState.DebugShortcutsEnabled && Input.GetKeyDown(KeyCode.LeftBracket);
+        public static bool DebugRelationResetPressed => GameState.DebugShortcutsEnabled && Input.GetKeyDown(KeyCode.Backslash);
 
         // Aksi keempat (hadiah), kunci kamera mouse, simpan/muat.
         public static bool QuaternaryInteractPressed => Input.GetKeyDown(KeyCode.H);

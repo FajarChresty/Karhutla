@@ -41,15 +41,15 @@ namespace Karhutla
         public float DistanceToFront { get; private set; }
         public string DirectionToFire { get; private set; } = "-";
 
-        /// <summary>Hari mulai api menurut timeline (default 60).</summary>
-        public int FireStartDay { get { return timeline != null ? timeline.fireStartDay : 60; } }
+        /// <summary>Hari mulai api menurut timeline (default 75).</summary>
+        public int FireStartDay { get { return timeline != null ? timeline.fireStartDay : 75; } }
 
         /// <summary>Patokan tunggal transisi paruh kedua: true jika api sudah dimulai atau hari sudah mencapai FireStartDay.</summary>
         public static bool IsSecondHalf(int day)
         {
             var disaster = Instance;
             if (disaster != null) return disaster.FireStarted || day >= disaster.FireStartDay;
-            return day >= 60;
+            return day >= 75;
         }
 
         public event Action<DangerLevel> OnDangerChanged;
@@ -95,7 +95,7 @@ namespace Karhutla
         private void Update()
         {
             // Tombol F = DEBUG: mulai api sekarang / percepat penyebaran. Bukan mekanik normal.
-            if (allowDebugFire && GameInput.DebugFirePressed)
+            if (GameState.DebugShortcutsEnabled && allowDebugFire && GameInput.DebugFirePressed)
             {
                 if (!FireStarted) StartFire(true);
                 else debugRadiusBonus += 8f;

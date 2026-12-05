@@ -193,7 +193,7 @@ namespace Karhutla
 
         private void Update()
         {
-            if (!debugKeysEnabled || GameState.InputLocked) return;
+            if (!GameState.DebugShortcutsEnabled || !debugKeysEnabled || GameState.InputLocked) return;
 
             if (GameInput.DebugRelationResetPressed)
             {

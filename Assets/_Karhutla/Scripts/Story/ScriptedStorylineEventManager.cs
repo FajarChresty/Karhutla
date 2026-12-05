@@ -16,7 +16,7 @@ namespace Karhutla
     ///     Kamera menyorot hutan utara dengan efek getaran (camera shake), kepulan asap membubung, alarm kentongan,
     ///     dan transisi resmi ke Babak Survival.
     ///
-    /// Tombol Debug Pengujian:
+    /// Tombol Debug Pengujian (hanya aktif saat GameState.DebugShortcutsEnabled):
     ///  - F7: Picu langsung sinematik Hari 40 (Insiden Korupsi).
     ///  - F8: Picu langsung sinematik Hari 75 (Kebakaran Hutan).
     /// </summary>
@@ -43,6 +43,10 @@ namespace Karhutla
         [Header("Pengaturan Sinematik")]
         [Tooltip("Izinkan event sinematik berjalan otomatis saat hari kalender tercapai.")]
         public bool autoTriggerOnDay = true;
+
+        [Header("Debug (hanya untuk pengujian)")]
+        [Tooltip("F7 = sinematik korupsi (Hari 40), F8 = sinematik karhutla (Hari 75).")]
+        public bool debugKeysEnabled = true;
 
         public bool IsCinematicPlaying { get; private set; }
 
@@ -109,14 +113,17 @@ namespace Karhutla
 
         private void Update()
         {
-            // Debug Shortcut untuk review atasan / desainer
-            if (GameInput.DebugEventDay40Pressed)
+            // Debug Shortcut untuk review atasan / desainer (dibatasi oleh saklar terpusat)
+            if (GameState.DebugShortcutsEnabled && debugKeysEnabled && !GameState.InputLocked)
             {
-                TriggerCorruptionIncidentEvent();
-            }
-            else if (GameInput.DebugEventDay75Pressed)
-            {
-                TriggerForestFireOutbreakEvent();
+                if (GameInput.DebugEventDay40Pressed)
+                {
+                    TriggerCorruptionIncidentEvent();
+                }
+                else if (GameInput.DebugEventDay75Pressed)
+                {
+                    TriggerForestFireOutbreakEvent();
+                }
             }
 
             if (!IsCinematicPlaying) return;
@@ -132,11 +139,14 @@ namespace Karhutla
         {
             if (!autoTriggerOnDay) return;
 
-            if (currentDay == 40 && !day40Played)
+            int corruptionDay = DisasterTimeline.Instance != null ? DisasterTimeline.Instance.corruptionIncidentDay : 40;
+            int fireDay = DisasterTimeline.Instance != null ? DisasterTimeline.Instance.fireStartDay : 75;
+
+            if (currentDay == corruptionDay && !day40Played)
             {
                 TriggerCorruptionIncidentEvent();
             }
-            else if (currentDay == 75 && !day75Played)
+            else if (currentDay == fireDay && !day75Played)
             {
                 TriggerForestFireOutbreakEvent();
             }

@@ -10,7 +10,7 @@ namespace Karhutla
     /// setelah suatu event narasi penting selesai.
     ///
     /// Sistem ini memastikan pemain hanya memainkan target 50-60 hari gameplay aktif
-    /// di dalam total kalender cerita 4 Bulan (120 Hari), sesuai arahan game design.
+    /// di dalam total kalender cerita 4 Bulan (120 Hari), sesuai arahan supervisor.
     ///
     /// [DUMMY UI & ASSETS]:
     /// Tampilan transisi cutscene teks di sini menggunakan UI dummy procedural (uGUI).
@@ -26,6 +26,10 @@ namespace Karhutla
         public bool allowAutoPlotSkips = true;
         [Tooltip("Indeks skenario dummy yang sedang aktif.")]
         public int currentScenarioIndex = 0;
+
+        [Header("Debug (hanya untuk pengujian)")]
+        [Tooltip("Shift + P untuk menguji Plot Point Skip langsung.")]
+        public bool debugKeysEnabled = true;
 
         private GameObject transitionPanel;
         private Text titleText;
@@ -55,7 +59,8 @@ namespace Karhutla
         private void Update()
         {
             // Debug Shortcut: Shift + P untuk menguji Plot Point Skip langsung
-            if (GameInput.SprintHeld && GameInput.DebugPlotSkipPressed)
+            if (GameState.DebugShortcutsEnabled && debugKeysEnabled && !GameState.InputLocked
+                && GameInput.SprintHeld && GameInput.DebugPlotSkipPressed)
             {
                 TriggerNextScenarioSkip();
             }

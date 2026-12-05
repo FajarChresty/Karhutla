@@ -165,5 +165,50 @@ namespace Karhutla.Tests
             Assert.IsFalse(GameInput.CancelPressed);
             Assert.IsFalse(GameInput.EscapePressed);
         }
+
+        [Test]
+        public void Timeline_SynchronizedWithSupervisor120Days()
+        {
+            var time = CreateComponent<TimeManager>();
+            var timeline = CreateComponent<DisasterTimeline>();
+            var disaster = CreateComponent<DisasterSystem>();
+
+            Assert.AreEqual(120, time.totalDays, "Total hari kalender harus 120 hari (4 bulan) sesuai arahan supervisor.");
+            Assert.AreEqual(4, TimeManager.TotalMonths, "Total bulan harus 4 bulan.");
+            Assert.AreEqual(60, time.targetDaysPlayed, "Target hari gameplay aktif harus 60 hari.");
+            Assert.AreEqual(20, timeline.earlySignsDay, "Tanda awal harus di Hari 20.");
+            Assert.AreEqual(40, timeline.corruptionIncidentDay, "Insiden korupsi harus di Hari 40.");
+            Assert.AreEqual(75, timeline.fireStartDay, "Kebakaran mulai harus di Hari 75.");
+            Assert.AreEqual(75, disaster.FireStartDay);
+            Assert.IsFalse(DisasterSystem.IsSecondHalf(74));
+            Assert.IsTrue(DisasterSystem.IsSecondHalf(75));
+        }
+
+        [Test]
+        public void CentralizedDebugFlag_DisablesAllDebugShortcuts()
+        {
+            try
+            {
+                GameState.SetDebugShortcutsOverride(false);
+                Assert.IsFalse(GameState.DebugShortcutsEnabled);
+                Assert.IsFalse(GameInput.DebugFirePressed);
+                Assert.IsFalse(GameInput.DebugTimeUnitPressed);
+                Assert.IsFalse(GameInput.DebugNextSectionPressed);
+                Assert.IsFalse(GameInput.DebugNextDayPressed);
+                Assert.IsFalse(GameInput.DebugPlotSkipPressed);
+                Assert.IsFalse(GameInput.DebugEventDay40Pressed);
+                Assert.IsFalse(GameInput.DebugEventDay75Pressed);
+                Assert.IsFalse(GameInput.DebugRelationUpPressed);
+                Assert.IsFalse(GameInput.DebugRelationDownPressed);
+                Assert.IsFalse(GameInput.DebugRelationResetPressed);
+
+                GameState.SetDebugShortcutsOverride(true);
+                Assert.IsTrue(GameState.DebugShortcutsEnabled);
+            }
+            finally
+            {
+                GameState.SetDebugShortcutsOverride(null);
+            }
+        }
     }
 }

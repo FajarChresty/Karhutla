@@ -77,7 +77,7 @@ namespace Karhutla
 
         [Header("Hari")]
         public int startDay = 1;
-        [Tooltip("Format 4 Bulan: 120 hari total kalender cerita (1 bulan = 30 hari).")]
+        [Tooltip("Format 4 Bulan (arahan supervisor): 120 hari total kalender cerita (1 bulan = 30 hari).")]
         public int totalDays = 120;
 
         [Header("Target Gameplay Aktif (Format 50-60 Hari)")]
@@ -227,7 +227,7 @@ namespace Karhutla
 
         private void Update()
         {
-            if (!debugKeysEnabled || GameState.InputLocked) return;
+            if (!GameState.DebugShortcutsEnabled || !debugKeysEnabled || GameState.InputLocked) return;
 
             if (GameInput.DebugTimeUnitPressed)
             {

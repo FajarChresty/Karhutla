@@ -7,7 +7,7 @@ namespace Karhutla
 {
     /// <summary>
     /// Layar penutupan cerita (Ending Screen UI).
-    /// Menampilkan statistik komprehensif performa 4 Bulan / 50-60 hari gameplay aktif.
+    /// Menampilkan statistik komprehensif performa 4 Bulan (120 hari) / 50-60 hari gameplay aktif.
     ///
     /// [DUMMY UI]:
     /// Seluruh tampilan ini dibuat secara prosedural menggunakan Unity UI bawaan (UIFactory),

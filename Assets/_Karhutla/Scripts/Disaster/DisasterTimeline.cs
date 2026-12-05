@@ -18,7 +18,7 @@ namespace Karhutla
     /// <summary>
     /// Timeline bencana tingkat tinggi (skala 4 Bulan / 120 Hari). Menentukan FASE cerita per hari.
     ///
-    /// Jadwal disesuaikan dengan arahan 4 Bulan:
+    /// Jadwal disesuaikan dengan arahan supervisor (4 Bulan):
     ///  - Bulan 1: Pengenalan desa dan tanda awal (Hari 20).
     ///  - Bulan 2: Insiden korupsi (Hari 40) dan eskalasi ketegangan (Hari 45).
     ///  - Bulan 3: Kebakaran hutan mulai (sekitar Hari 75) dan fokus survival (Hari 76).
