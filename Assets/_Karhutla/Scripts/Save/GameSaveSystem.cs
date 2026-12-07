@@ -72,6 +72,10 @@ namespace Karhutla
         // Status sinematik storyline
         public bool day40Played;
         public bool day75Played;
+
+        // Tutorial / Onboarding Hari 1
+        public int onboardingStep;
+        public bool onboardingIntroShown;
     }
 
     /// <summary>
@@ -276,6 +280,13 @@ namespace Karhutla
                     d.day75Played = ScriptedStorylineEventManager.Instance.Day75Played;
                 }
 
+                // Tutorial / Onboarding Hari 1
+                if (Day1OnboardingManager.Instance != null)
+                {
+                    d.onboardingStep = (int)Day1OnboardingManager.Instance.CurrentStep;
+                    d.onboardingIntroShown = Day1OnboardingManager.Instance.IntroShown;
+                }
+
                 PlayerPrefs.SetString(SaveKey, JsonUtility.ToJson(d));
                 PlayerPrefs.Save();
                 if (!silent) Notifier.Show("Permainan disimpan (Hari " + d.day + ").");
@@ -413,6 +424,19 @@ namespace Karhutla
                 if (ScriptedStorylineEventManager.Instance != null)
                 {
                     ScriptedStorylineEventManager.Instance.RestoreState(d.day40Played, d.day75Played);
+                }
+
+                // 15. Tutorial / Onboarding Hari 1
+                if (Day1OnboardingManager.Instance != null)
+                {
+                    int step = d.onboardingStep;
+                    bool intro = d.onboardingIntroShown;
+                    if (d.day > 1 && !intro && step == 0)
+                    {
+                        step = (int)OnboardingStep.Completed;
+                        intro = true;
+                    }
+                    Day1OnboardingManager.Instance.RestoreState(step, intro);
                 }
 
                 if (!silent) Notifier.Show("Permainan dimuat (Hari " + d.day + ").");

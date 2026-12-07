@@ -509,10 +509,12 @@ namespace Karhutla.EditorTools
             Child(systems, "TimeActivityManager").AddComponent<TimeActivityManager>();
             Child(systems, "PlotPointSkipManager").AddComponent<PlotPointSkipManager>();
             Child(systems, "ScriptedStorylineEventManager").AddComponent<ScriptedStorylineEventManager>();
+            Child(systems, "Day1OnboardingManager").AddComponent<Day1OnboardingManager>();
             Child(systems, "EndingManager").AddComponent<EndingManager>();
 
             var uiGo = Child(systems, "UI (dibangun saat Play)");
             uiGo.AddComponent<HudUI>();
+            uiGo.AddComponent<QuestTrackerUI>();
             uiGo.AddComponent<InteractionPromptUI>();
             uiGo.AddComponent<InventoryUI>();
             uiGo.AddComponent<WarungUI>();

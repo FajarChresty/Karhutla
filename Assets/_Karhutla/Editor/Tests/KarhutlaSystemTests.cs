@@ -210,5 +210,94 @@ namespace Karhutla.Tests
                 GameState.SetDebugShortcutsOverride(null);
             }
         }
+
+        [Test]
+        public void Day1Onboarding_AdvancesThroughAllFourStepsAndCompletesOnDay2()
+        {
+            var time = CreateComponent<TimeManager>();
+            var report = CreateComponent<DayReportSystem>();
+            var warung = CreateComponent<WarungSystem>();
+            var onboarding = CreateComponent<Day1OnboardingManager>();
+            onboarding.showWelcomeModal = false;
+
+            time.RestoreState(1, TimeOfDay.Pagi, 4, 0, 0, 1, 0, false);
+            Assert.AreEqual(OnboardingStep.PrepareIngredients, onboarding.CurrentStep);
+
+            // Step 1 -> 2: Memasak di dapur
+            DayReportSystem.LogCooked(ItemDatabase.Nasi, 2);
+            onboarding.EvaluateProgress();
+            Assert.AreEqual(OnboardingStep.OpenWarung, onboarding.CurrentStep);
+
+            // Step 2 -> 3: Membuka warung
+            DayReportSystem.LogSession();
+            onboarding.EvaluateProgress();
+            Assert.AreEqual(OnboardingStep.ServeCustomers, onboarding.CurrentStep);
+
+            // Step 3 -> 4: Selesai melayani pelanggan / sesi warung selesai
+            // (WarungSystem.IsOpen == false dan WarungSessions > 0 menandakan sesi selesai)
+            onboarding.EvaluateProgress();
+            Assert.AreEqual(OnboardingStep.Sleep, onboarding.CurrentStep);
+
+            // Step 4 -> Completed: Tidur menuju Hari 2
+            time.RestoreState(2, TimeOfDay.Pagi, 4, 0, 1440, 2, 0, false);
+            onboarding.EvaluateProgress();
+            Assert.AreEqual(OnboardingStep.Completed, onboarding.CurrentStep);
+            Assert.IsTrue(onboarding.IsCompleted);
+        }
+
+        [Test]
+        public void QuestTracker_Shows3MainObjectivesAndDynamicNextStepHints()
+        {
+            var time = CreateComponent<TimeManager>();
+            var inv = CreateComponent<Inventory>();
+            var investigation = CreateComponent<InvestigationSystem>();
+            var fire = CreateComponent<FirefightingMission>();
+            var onboarding = CreateComponent<Day1OnboardingManager>();
+            onboarding.showWelcomeModal = false;
+
+            time.RestoreState(1, TimeOfDay.Pagi, 4, 0, 0, 1, 0, false);
+
+            string initialText = QuestTrackerUI.BuildTrackerText(false);
+            StringAssert.Contains("PANDUAN HARI 1", initialText);
+            StringAssert.Contains("1. Bertahan Hidup & Warung", initialText);
+            StringAssert.Contains("2. Mengungkap Korupsi", initialText);
+            StringAssert.Contains("3. Mengendalikan Karhutla", initialText);
+            StringAssert.Contains("Arsip Balai Desa", initialText);
+            StringAssert.Contains("sekat bakar", initialText);
+
+            // Simulasikan progres: kumpulkan 3 bukti korupsi & 3 sekat bakar, dan selesaikan onboarding
+            investigation.CollectClue(InvestigationSystem.ClueKonsesi);
+            investigation.CollectClue(InvestigationSystem.ClueKwitansi);
+            investigation.CollectClue(InvestigationSystem.CluePetaBakar);
+            fire.CompleteFirebreakZone("Sektor Barat");
+            fire.CompleteFirebreakZone("Sektor Tengah");
+            fire.CompleteFirebreakZone("Sektor Timur");
+            onboarding.SkipTutorial();
+
+            string updatedText = QuestTrackerUI.BuildTrackerText(false);
+            Assert.IsFalse(updatedText.Contains("PANDUAN HARI 1"), "Panduan Hari 1 harus hilang setelah selesai/dilewati.");
+            StringAssert.Contains("3/4 bukti", updatedText);
+            StringAssert.Contains("Mas Hendra", updatedText);
+            StringAssert.Contains("[TERKENDALI]", updatedText);
+        }
+
+        [Test]
+        public void SaveAndLoad_PreservesDay1OnboardingState()
+        {
+            var time = CreateComponent<TimeManager>();
+            var inv = CreateComponent<Inventory>();
+            var onboarding = CreateComponent<Day1OnboardingManager>();
+            var saveSystem = CreateComponent<GameSaveSystem>();
+
+            time.RestoreState(1, TimeOfDay.Pagi, 4, 0, 0, 1, 0, false);
+            onboarding.RestoreState((int)OnboardingStep.ServeCustomers, true);
+
+            Assert.IsTrue(saveSystem.Save(true));
+
+            onboarding.RestoreState((int)OnboardingStep.PrepareIngredients, false);
+            Assert.IsTrue(saveSystem.Load(true));
+            Assert.AreEqual(OnboardingStep.ServeCustomers, onboarding.CurrentStep);
+            Assert.IsTrue(onboarding.IntroShown);
+        }
     }
 }

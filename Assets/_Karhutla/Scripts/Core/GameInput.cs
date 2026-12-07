@@ -48,6 +48,7 @@ namespace Karhutla
         public static bool RelationshipTogglePressed => Down(Key.K);
         public static bool RelationshipTabPressed => Down(Key.Tab) || Down(Key.T);
         public static bool ReportPressed => Down(Key.L);
+        public static bool ObjectiveTrackerTogglePressed => Down(Key.J);
 
         // Kamera: scroll untuk zoom, tombol mouse kanan/tengah ditahan + geser untuk memutar bebas.
         public static float ScrollDelta
@@ -129,6 +130,7 @@ namespace Karhutla
         public static bool RelationshipTogglePressed => Input.GetKeyDown(KeyCode.K);
         public static bool RelationshipTabPressed => Input.GetKeyDown(KeyCode.Tab) || Input.GetKeyDown(KeyCode.T);
         public static bool ReportPressed => Input.GetKeyDown(KeyCode.L);
+        public static bool ObjectiveTrackerTogglePressed => Input.GetKeyDown(KeyCode.J);
 
         // Kamera: scroll untuk zoom, tombol mouse kanan/tengah ditahan + geser untuk memutar bebas.
         public static float ScrollDelta => Input.mouseScrollDelta.y;
