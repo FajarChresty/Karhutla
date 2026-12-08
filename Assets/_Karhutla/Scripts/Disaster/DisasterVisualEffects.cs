@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.Rendering;
 using UnityEngine.UI;
 
 namespace Karhutla
@@ -172,17 +173,52 @@ namespace Karhutla
             }
         }
 
+        private static Material CreateParticleMaterial(string matName, Texture2D tex)
+        {
+            bool usingSrp = GraphicsSettings.currentRenderPipeline != null || GraphicsSettings.defaultRenderPipeline != null;
+
+            Shader particleShader = null;
+            if (usingSrp)
+            {
+                particleShader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
+                if (particleShader == null) particleShader = Shader.Find("Universal Render Pipeline/Unlit");
+                if (particleShader == null) particleShader = Shader.Find("Sprites/Default");
+            }
+            else
+            {
+                particleShader = Shader.Find("Particles/Standard Unlit");
+                if (particleShader == null) particleShader = Shader.Find("Sprites/Default");
+            }
+
+            if (particleShader == null) particleShader = Shader.Find("UI/Default");
+
+            var mat = new Material(particleShader);
+            mat.name = matName;
+            mat.mainTexture = tex;
+            if (mat.HasProperty("_BaseMap")) mat.SetTexture("_BaseMap", tex);
+            if (mat.HasProperty("_BaseColor")) mat.SetColor("_BaseColor", Color.white);
+            if (mat.HasProperty("_Color")) mat.SetColor("_Color", Color.white);
+
+            // Konfigurasi mode Transparan untuk shader URP agar partikel tidak menjadi kotak solid/magenta
+            if (mat.HasProperty("_Surface")) mat.SetFloat("_Surface", 1f);
+            if (mat.HasProperty("_Blend")) mat.SetFloat("_Blend", 0f);
+            if (mat.HasProperty("_SrcBlend")) mat.SetFloat("_SrcBlend", (float)BlendMode.SrcAlpha);
+            if (mat.HasProperty("_DstBlend")) mat.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha);
+            if (mat.HasProperty("_ZWrite")) mat.SetFloat("_ZWrite", 0f);
+            if (mat.HasProperty("_AlphaClip")) mat.SetFloat("_AlphaClip", 0f);
+
+            mat.SetOverrideTag("RenderType", "Transparent");
+            mat.EnableKeyword("_SURFACE_TYPE_TRANSPARENT");
+            mat.renderQueue = (int)RenderQueue.Transparent;
+            return mat;
+        }
+
         private void SetupParticles()
         {
-            Shader particleShader = Shader.Find("Universal Render Pipeline/Particles/Unlit");
-            if (particleShader == null) particleShader = Shader.Find("Particles/Standard Unlit");
-            if (particleShader == null) particleShader = Shader.Find("Sprites/Default");
+            var ashTex = CreateSoftCircleTexture(32);
 
             // Mat abu & bara
-            var ashMat = new Material(particleShader);
-            ashMat.name = "VFX_AshAndEmbers";
-            var ashTex = CreateSoftCircleTexture(32);
-            ashMat.mainTexture = ashTex;
+            var ashMat = CreateParticleMaterial("VFX_AshAndEmbers", ashTex);
 
             // 1. GameObject Partikel Abu & Bara Api
             var ashGo = new GameObject("VFX_AshAndEmbers");
@@ -237,9 +273,7 @@ namespace Karhutla
             vel.z = new ParticleSystem.MinMaxCurve(-3.5f, -1.8f);
 
             // 2. Partikel Kepulan Asap Tebal
-            var smokeMat = new Material(particleShader);
-            smokeMat.name = "VFX_GroundSmoke";
-            smokeMat.mainTexture = ashTex;
+            var smokeMat = CreateParticleMaterial("VFX_GroundSmoke", ashTex);
 
             var smokeGo = new GameObject("VFX_GroundSmoke");
             smokeGo.transform.SetParent(transform, false);

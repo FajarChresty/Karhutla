@@ -504,9 +504,29 @@ namespace Karhutla
             DialogueManager.Instance.Begin(SpeakerLabel(tier), lines.ToArray(), OnDialogueEnd);
         }
 
-        // Prioritas dialog: bahaya > kesal (terlalu sering diajak bicara) > malam > tingkat hubungan (Dingin/Dekat/Teman) > biasa.
+        // Prioritas dialog: status korupsi pejabat > bahaya > kesal (terlalu sering diajak bicara) > malam > tingkat hubungan (Dingin/Dekat/Teman) > biasa.
         private string[] ChooseLines(RelationshipTier tier, bool annoyed)
         {
+            var invSys = InvestigationSystem.Instance;
+            if (invSys != null && NpcId == "Pak Kades")
+            {
+                if (invSys.CorruptionExposed)
+                {
+                    return new[]
+                    {
+                        "Saya sudah dinonaktifkan dari jabatan Kepala Desa sambil menunggu pemeriksaan kejaksaan...",
+                        "Maafkan saya dan seluruh warga desa. Seharusnya saya tidak pernah menandatangani konsesi itu."
+                    };
+                }
+                if (invSys.OfficialStatus == OfficialInvestigationStatus.TertekanProtes)
+                {
+                    return new[]
+                    {
+                        "Suasana di Balai Desa sangat tegang karena protes warga... Tolong jangan memperkeruh keadaan sebelum ada klarifikasi resmi."
+                    };
+                }
+            }
+
             var disaster = DisasterSystem.Instance;
             if (disaster != null && disaster.CurrentDanger >= DangerLevel.Waspada && dangerLines != null && dangerLines.Length > 0)
                 return dangerLines;
@@ -600,7 +620,7 @@ namespace Karhutla
             var invSys = InvestigationSystem.Instance;
             if (invSys == null) return;
 
-            // 1. Mas Hendra: Jurnalis pembagi kwitansi suap & partner ekspos korupsi
+            // 1. Mas Hendra: Jurnalis pembagi kwitansi suap & partner konfrontasi/ekspos korupsi
             if (NpcId == "Mas Hendra")
             {
                 if (!invSys.HasClue(InvestigationSystem.ClueKwitansi))
@@ -608,25 +628,48 @@ namespace Karhutla
                     invSys.CollectClue(InvestigationSystem.ClueKwitansi);
                     Notifier.Show("Mas Hendra: \"Ini salinan buku kas aliran suap perizinan yang berhasil kutelusuri. Simpan ini untuk bukti!\"");
                 }
-                else if (invSys.CanExpose)
+                else if (invSys.CanConfront)
                 {
                     ModalManager.Show(
-                        "BONGKAR KORUPSI BERSAMA MAS HENDRA",
-                        "Mas Hendra: \"Bukti dokumen ilegal kita sudah lebih dari cukup (" + invSys.ClueCount + " bukti)! "
-                        + "Apakah kamu siap merilis berkas ini ke media nasional dan kejaksaan sekarang?\"",
-                        "Rilis Berkas Sekarang", "Tunda Dulu",
+                        "KONFRONTASI KORUPSI BERSAMA MAS HENDRA",
+                        "Mas Hendra: \"Bukti dokumen ilegal kita sudah kuat (" + invSys.ClueCount + " bukti) dan warga sudah bergerak lewat aksi protes! "
+                        + "Apakah kamu siap memimpin konfrontasi untuk menuntut pencopotan oknum pejabat & mandor sekarang?\"",
+                        "Mulai Konfrontasi", "Tunda Dulu",
                         choice => {
-                            if (choice == 0) invSys.ExposeCorruption();
+                            if (choice == 0) invSys.StartConfrontationSequence("Konfrontasi Bersama Mas Hendra");
+                        });
+                }
+                else if (invSys.CanExpose)
+                {
+                    Notifier.Show("Mas Hendra: \"Bukti kita sudah cukup (" + invSys.ClueCount + "/" + invSys.TotalClues + ")! Ikuti Aksi Protes Warga di Podium Balai Desa dulu agar konfrontasi kita didukung massa!\"");
+                }
+            }
+            // 2. Pak Kades Surya: Pejabat yang dikonfrontasi warga
+            else if (NpcId == "Pak Kades")
+            {
+                if (invSys.CanConfront)
+                {
+                    ModalManager.Show(
+                        "KONFRONTASI PAK KADES SURYA",
+                        "Warga sudah menuntut pertanggungjawaban di Balai Desa dan kamu mengantongi " + invSys.ClueCount + " bukti izin konsesi ilegal.\n\n"
+                        + "Hadapkan bukti ini langsung di depan Pak Kades Surya dan Mas Hendra?",
+                        "Konfrontasi Sekarang", "Mundur Dulu",
+                        choice => {
+                            if (choice == 0) invSys.StartConfrontationSequence("Konfrontasi Pak Kades Surya");
                         });
                 }
             }
-            // 2. Pak Tejo (Mandor Perkebunan): Catatan lapangan perintah sulutan api
+            // 3. Pak Tejo (Mandor Perkebunan): Catatan lapangan perintah sulutan api
             else if (NpcId == "Pak Tejo")
             {
                 if (!invSys.HasClue(InvestigationSystem.ClueMandor))
                 {
                     invSys.CollectClue(InvestigationSystem.ClueMandor);
                     Notifier.Show("Kamu melihat buku catatan kerja mandor yang terjatuh dari saku Pak Tejo, berisi instruksi pembakaran!");
+                }
+                else if (invSys.ForemanStatus == ForemanInvestigationStatus.DiawasiWarga)
+                {
+                    Notifier.Show("Pak Tejo tampak gelisah karena gerak-geriknya kini diawasi warga dan relawan desa.");
                 }
             }
         }

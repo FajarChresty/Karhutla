@@ -188,7 +188,13 @@ namespace Karhutla
             summarySb.Append("<b>1. Bertahan Hidup:</b> ").Append(endingData.Objective1Status).Append("\n");
             summarySb.Append("<b>2. Mengungkap Korupsi:</b> ").Append(endingData.Objective2Status);
             if (InvestigationSystem.Instance != null)
-                summarySb.Append(" [").Append(InvestigationSystem.Instance.ClueCount).Append("/").Append(InvestigationSystem.Instance.TotalClues).Append(" bukti]");
+            {
+                var invSys = InvestigationSystem.Instance;
+                summarySb.Append(" [").Append(invSys.ClueCount).Append("/").Append(invSys.TotalClues)
+                         .Append(" bukti, ").Append(invSys.ProtestCount).Append(" aksi protes]\n");
+                summarySb.Append("   <size=17>Status Pejabat: ").Append(InvestigationSystem.GetStatusLabel(invSys.OfficialStatus))
+                         .Append(" | Mandor: ").Append(InvestigationSystem.GetStatusLabel(invSys.ForemanStatus)).Append("</size>");
+            }
             summarySb.Append("\n");
             summarySb.Append("<b>3. Mengendalikan Karhutla:</b> ").Append(endingData.Objective3Status);
             if (FirefightingMission.Instance != null)

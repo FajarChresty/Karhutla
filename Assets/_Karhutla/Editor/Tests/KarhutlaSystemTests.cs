@@ -299,5 +299,109 @@ namespace Karhutla.Tests
             Assert.AreEqual(OnboardingStep.ServeCustomers, onboarding.CurrentStep);
             Assert.IsTrue(onboarding.IntroShown);
         }
+
+        [Test]
+        public void CommunityEvent_BranchesDialogueAndOptions_ByPlayerRelationshipTier()
+        {
+            string prevRel = PlayerPrefs.HasKey("Karhutla.Relationships.v1") ? PlayerPrefs.GetString("Karhutla.Relationships.v1") : null;
+            string prevComm = PlayerPrefs.HasKey("Karhutla.CommunityEvents.v1") ? PlayerPrefs.GetString("Karhutla.CommunityEvents.v1") : null;
+            try
+            {
+                var rel = CreateComponent<RelationshipSystem>();
+                rel.saveToPlayerPrefs = false;
+                rel.loadSavedOnStart = false;
+                rel.Register("Pak Joko", "Pak Joko", new SocialProfile { startingValue = -20f });
+                rel.Register("Pak Tejo", "Pak Tejo", new SocialProfile { startingValue = 0f });
+
+                var comm = CreateComponent<CommunityEventManager>();
+                var ev = comm.authoredEvents.Find(e => e.id == "evt_joko_tejo_kanal");
+                Assert.IsNotNull(ev, "Event evt_joko_tejo_kanal harus ada.");
+
+                // 1. Hubungan Dingin dengan Pak Joko -> dialog cabang rendah & opsi kompromi (butuh Teman) terkunci
+                string[] lowLines = comm.GetBranchedDialogueLines(ev);
+                Assert.IsTrue(lowLines.Length > ev.dialogueLines.Length, "Dialog harus bercabang saat hubungan Dingin.");
+                StringAssert.Contains("jarang bertegur sapa", string.Join("\n", lowLines));
+
+                Assert.IsFalse(comm.IsOptionUnlocked(ev.options[1], out string lockReason));
+                StringAssert.Contains("Teman", lockReason);
+
+                // 2. Naikkan hubungan Pak Joko ke Teman -> dialog cabang tinggi & opsi kompromi terbuka
+                rel.Modify("Pak Joko", 50f, "test"); // -20 + 50 = 30 (>= 25 Teman)
+                string[] highLines = comm.GetBranchedDialogueLines(ev);
+                StringAssert.Contains("sudah akrab", string.Join("\n", highLines));
+
+                Assert.IsTrue(comm.IsOptionUnlocked(ev.options[1], out _));
+                comm.ResolveEvent(ev, 1);
+                Assert.IsTrue(ev.isResolved);
+                Assert.AreEqual(1, ev.chosenOptionIndex);
+            }
+            finally
+            {
+                if (prevRel != null) PlayerPrefs.SetString("Karhutla.Relationships.v1", prevRel);
+                else PlayerPrefs.DeleteKey("Karhutla.Relationships.v1");
+                if (prevComm != null) PlayerPrefs.SetString("Karhutla.CommunityEvents.v1", prevComm);
+                else PlayerPrefs.DeleteKey("Karhutla.CommunityEvents.v1");
+                PlayerPrefs.Save();
+            }
+        }
+
+        [Test]
+        public void Investigation_ProgressesFromCluesToProtestConfrontationAndStatusChange()
+        {
+            var invSys = CreateComponent<InvestigationSystem>();
+            Assert.AreEqual(OfficialInvestigationStatus.AktifMenjabat, invSys.OfficialStatus);
+            Assert.AreEqual(ForemanInvestigationStatus.AktifBertugas, invSys.ForemanStatus);
+
+            // Kumpulkan 3 bukti
+            invSys.CollectClue(InvestigationSystem.ClueKonsesi);
+            invSys.CollectClue(InvestigationSystem.ClueKwitansi);
+            invSys.CollectClue(InvestigationSystem.CluePetaBakar);
+
+            Assert.IsTrue(invSys.CanExpose);
+            Assert.IsFalse(invSys.CanConfront, "Konfrontasi belum siap sebelum ada aksi protes warga.");
+            Assert.IsFalse(invSys.ExposeCorruption(), "ExposeCorruption harus menunggu aksi protes warga.");
+            Assert.AreEqual(OfficialInvestigationStatus.TertekanProtes, invSys.OfficialStatus);
+            Assert.AreEqual(ForemanInvestigationStatus.DiawasiWarga, invSys.ForemanStatus);
+
+            // Lakukan aksi protes warga
+            invSys.RecordProtest();
+            Assert.AreEqual(1, invSys.ProtestCount);
+            Assert.IsTrue(invSys.CanConfront, "Konfrontasi harus terbuka setelah bukti cukup & protes dilakukan.");
+
+            // Jalankan konfrontasi -> membongkar korupsi dan mengubah status pejabat & mandor sebelum ending
+            invSys.StartConfrontationSequence("Konfrontasi Uji");
+            Assert.IsTrue(invSys.CorruptionExposed);
+            Assert.AreEqual(OfficialInvestigationStatus.DiprosesHukum, invSys.OfficialStatus);
+            Assert.AreEqual(ForemanInvestigationStatus.Ditahan, invSys.ForemanStatus);
+        }
+
+        [Test]
+        public void SaveAndLoad_PreservesInvestigationProtestAndStatus()
+        {
+            var time = CreateComponent<TimeManager>();
+            var inv = CreateComponent<Inventory>();
+            var invSys = CreateComponent<InvestigationSystem>();
+            var saveSystem = CreateComponent<GameSaveSystem>();
+
+            time.RestoreState(45, TimeOfDay.Siang, 3, 0, 45 * 1440, 45, 0, false);
+            invSys.CollectClue(InvestigationSystem.ClueKonsesi);
+            invSys.CollectClue(InvestigationSystem.ClueKwitansi);
+            invSys.CollectClue(InvestigationSystem.CluePetaBakar);
+            invSys.RecordProtest();
+            invSys.ExposeCorruption();
+
+            Assert.IsTrue(saveSystem.Save(true));
+
+            invSys.RestoreState(new List<string>(), false, 0, 0, 0);
+            Assert.IsFalse(invSys.CorruptionExposed);
+            Assert.AreEqual(0, invSys.ProtestCount);
+
+            Assert.IsTrue(saveSystem.Load(true));
+            Assert.IsTrue(invSys.CorruptionExposed);
+            Assert.AreEqual(1, invSys.ProtestCount);
+            Assert.AreEqual(3, invSys.ClueCount);
+            Assert.AreEqual(OfficialInvestigationStatus.DiprosesHukum, invSys.OfficialStatus);
+            Assert.AreEqual(ForemanInvestigationStatus.Ditahan, invSys.ForemanStatus);
+        }
     }
 }

@@ -157,7 +157,7 @@ namespace Karhutla
                     break;
 
                 case OnboardingStep.OpenWarung:
-                    if (customerServed)
+                    if (warung != null && warung.TodayServed >= 1)
                     {
                         AdvanceTo(OnboardingStep.Sleep);
                     }

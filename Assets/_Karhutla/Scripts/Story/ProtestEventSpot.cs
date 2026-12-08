@@ -34,6 +34,13 @@ namespace Karhutla
 
         public override string GetPrompt()
         {
+            var inv = InvestigationSystem.Instance;
+            if (inv != null && inv.CorruptionExposed)
+                return "Podium Balai Desa (Skandal Korupsi Sudah Dibongkar)";
+
+            if (inv != null && inv.CanConfront)
+                return "Pimpin Konfrontasi Korupsi di Balai Desa!";
+
             if (!IsUnlocked())
                 return "Balai Desa: Aksi Protes (terbuka setelah isu korupsi mencuat / Hari " + unlockDay + ")";
 
@@ -46,6 +53,29 @@ namespace Karhutla
 
         public override void Interact()
         {
+            var inv = InvestigationSystem.Instance;
+            if (inv != null && inv.CanConfront)
+            {
+                ModalManager.Show(
+                    "KONFRONTASI PUBLIK DI BALAI DESA",
+                    "Warga desa dan Mas Hendra sudah berkumpul di Balai Desa dengan " + inv.ClueCount + " bukti dokumen ilegal.\n\n"
+                    + "Apakah kamu siap memimpin konfrontasi terbuka terhadap Pak Kades Surya dan Mandor Tejo sekarang?",
+                    "Mulai Konfrontasi Sekarang", "Nanti Saja",
+                    choice =>
+                    {
+                        if (choice == 0) inv.StartConfrontationSequence("Konfrontasi di Balai Desa");
+                    });
+                return;
+            }
+
+            if (inv != null && inv.CorruptionExposed)
+            {
+                Notifier.Show("Skandal korupsi sudah terbongkar! Pejabat: "
+                    + InvestigationSystem.GetStatusLabel(inv.OfficialStatus)
+                    + " | Mandor: " + InvestigationSystem.GetStatusLabel(inv.ForemanStatus));
+                return;
+            }
+
             if (!IsUnlocked())
             {
                 Notifier.Show("Belum ada momentum aksi protes. Kumpulkan bukti korupsi atau tunggu isu mencuat (Hari " + unlockDay + ").");
@@ -91,6 +121,20 @@ namespace Karhutla
             AudioManager.Instance?.PlayUiClick();
             DayReportSystem.LogActivity("Mengikuti Aksi Protes Warga di Balai Desa");
             Notifier.Show("Aksi protes berjalan tertib! Dukungan warga menguat untuk menuntut keadilan.");
+
+            var inv = InvestigationSystem.Instance;
+            if (inv != null && inv.CanConfront)
+            {
+                ModalManager.Show(
+                    "MOMENTUM KONFRONTASI TERCAPAI!",
+                    "Aksi protes warga memuncak dan kamu sudah memegang " + inv.ClueCount + " bukti dokumen korupsi.\n"
+                    + "Lanjutkan konfrontasi terbuka sekarang atau bicaralah dengan Mas Hendra / Pak Kades!",
+                    "Konfrontasi Sekarang", "Lanjut Nanti",
+                    choice =>
+                    {
+                        if (choice == 0) inv.StartConfrontationSequence("Konfrontasi di Balai Desa");
+                    });
+            }
         }
     }
 }

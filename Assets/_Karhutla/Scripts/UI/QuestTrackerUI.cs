@@ -271,8 +271,15 @@ namespace Karhutla
         private static string GetCorruptionNextHint(InvestigationSystem invSys)
         {
             if (invSys == null) return "Kumpulkan bukti izin lahan ilegal di desa.";
-            if (invSys.CorruptionExposed) return "Skandal perizinan korup berhasil dibongkar!";
-            if (invSys.CanExpose) return "Bukti cukup! Temui Mas Hendra / warga untuk konfrontasi & ungkap korupsi.";
+            if (invSys.CorruptionExposed)
+            {
+                return "Skandal terbongkar! Pejabat: " + InvestigationSystem.GetStatusLabel(invSys.OfficialStatus)
+                     + " | Mandor: " + InvestigationSystem.GetStatusLabel(invSys.ForemanStatus) + ".";
+            }
+            if (invSys.CanConfront)
+                return "Momentum protes & bukti siap! Temui Mas Hendra / Pak Kades / Podium Balai Desa untuk konfrontasi.";
+            if (invSys.CanExpose)
+                return "Bukti cukup! Ikuti Aksi Protes Warga di Podium Balai Desa lalu temui Mas Hendra.";
 
             foreach (var clue in InvestigationSystem.AllClues)
             {

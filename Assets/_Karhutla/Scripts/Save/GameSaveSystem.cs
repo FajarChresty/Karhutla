@@ -59,6 +59,9 @@ namespace Karhutla
         public List<string> unlockedRecipes = new List<string>();
         public List<string> collectedClues = new List<string>();
         public bool corruptionExposed;
+        public int protestCount;
+        public int officialStatus;
+        public int foremanStatus;
         public int completedFirebreaks;
         public int extinguishedTrees;
         public bool fireContained;
@@ -244,6 +247,9 @@ namespace Karhutla
                 {
                     d.collectedClues = InvestigationSystem.Instance.GetSavedClues();
                     d.corruptionExposed = InvestigationSystem.Instance.CorruptionExposed;
+                    d.protestCount = InvestigationSystem.Instance.ProtestCount;
+                    d.officialStatus = (int)InvestigationSystem.Instance.OfficialStatus;
+                    d.foremanStatus = (int)InvestigationSystem.Instance.ForemanStatus;
                 }
 
                 // Pemadaman api & sekat bakar
@@ -396,7 +402,15 @@ namespace Karhutla
                 if (RecipeManager.Instance != null && d.unlockedRecipes != null) RecipeManager.Instance.RestoreUnlockedIds(d.unlockedRecipes);
 
                 // 10. Penyelidikan korupsi
-                if (InvestigationSystem.Instance != null) InvestigationSystem.Instance.RestoreState(d.collectedClues, d.corruptionExposed);
+                if (InvestigationSystem.Instance != null)
+                {
+                    InvestigationSystem.Instance.RestoreState(
+                        d.collectedClues,
+                        d.corruptionExposed,
+                        d.protestCount,
+                        d.officialStatus,
+                        d.foremanStatus);
+                }
 
                 // 11. Misi pemadaman api & sekat bakar
                 if (FirefightingMission.Instance != null) FirefightingMission.Instance.RestoreState(d.completedFirebreaks, d.extinguishedTrees, d.fireContained);

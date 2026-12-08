@@ -59,6 +59,12 @@ namespace Karhutla
         public DangerLevel minDanger = DangerLevel.Aman;
         [TextArea(2, 4)]
         public string[] dialogueLines;
+        [Tooltip("Dialog tambahan/cabang jika pemain memiliki hubungan Teman atau Dekat dengan salah satu NPC.")]
+        [TextArea(2, 4)]
+        public string[] highRelationshipLines;
+        [Tooltip("Dialog tambahan/cabang jika pemain memiliki hubungan Dingin dengan salah satu NPC.")]
+        [TextArea(2, 4)]
+        public string[] lowRelationshipLines;
         public List<CommunityEventOption> options = new List<CommunityEventOption>();
 
         // Status kejadian
@@ -248,13 +254,23 @@ namespace Karhutla
                         optionTitle = "Tawarkan Jalur Kompromi (Rute Memutar)",
                         choiceDescription = "Sarankan truk melintasi jalur lama berbatu dan warga membantu memperkuat jembatan kayu sementara.",
                         requiredTierNpcId = "Pak Joko",
-                        requiredTier = RelationshipTier.Kenalan,
+                        requiredTier = RelationshipTier.Teman,
                         playerDeltaA = 8f,
                         playerDeltaB = 8f,
                         pairAffinityDelta = 25f,
                         outcomeNarration = "Berkat hubungan baikmu, kedua belah pihak mendengarkan usulanmu. Pak Tejo setuju memutar rute tanpa merusak sekat kanal rawa.",
                         villageImpact = "Hubungan warga harmonis. Sekat kanal aman dan akses ekonomi tetap berjalan."
                     }
+                },
+                highRelationshipLines = new[]
+                {
+                    "Pak Joko: \"Syukurlah kamu datang! Karena kita sudah akrab, aku percaya kamu bisa melihat risiko bencana jika kanal ini dibongkar.\"",
+                    "Pak Tejo: \"Dengar dulu alasan kami di lapangan sebelum kamu membela Joko mentah-mentah.\""
+                },
+                lowRelationshipLines = new[]
+                {
+                    "Pak Tejo: \"Urus saja warungmu sendiri! Jangan sok menengahi urusan kanal kalau kita saja jarang bertegur sapa.\"",
+                    "Pak Joko: \"Tetap tenang, tapi aku juga butuh suara warga yang benar-benar peduli keselamatan desa.\""
                 }
             });
 
@@ -292,12 +308,24 @@ namespace Karhutla
                     {
                         optionTitle = "Dukung Stabilitas Harga Pak Udin",
                         choiceDescription = "Ajak Bu Warti memahami risiko logistik pedagang agar ada kesepakatan pasokan berkala.",
-                        playerDeltaA = -4f,
-                        playerDeltaB = 8f,
-                        pairAffinityDelta = 5f,
-                        outcomeNarration = "Pak Udin berterima kasih atas pengertianmu. Bu Warti mengerti walau tetap menghitung teliti setiap ikat sayurnya.",
-                        villageImpact = "Lapak pasar tetap buka normal tanpa aksi boikot pedagang."
+                        requiredTierNpcId = "Bu Warti",
+                        requiredTier = RelationshipTier.Teman,
+                        playerDeltaA = 4f,
+                        playerDeltaB = 10f,
+                        pairAffinityDelta = 18f,
+                        outcomeNarration = "Karena Bu Warti mempercayaimu, ia mau mendengarkan penjelasan biaya logistik Pak Udin dan menyepakati jadwal pasok tetap.",
+                        villageImpact = "Lapak pasar tetap buka normal dan kontrak pasokan petani-pedagang tercapai."
                     }
+                },
+                highRelationshipLines = new[]
+                {
+                    "Bu Warti: \"Kebetulan sekali kamu lewat! Kamu kan sering belanja bahan segar, coba nilai sendiri harga panenanku ini.\"",
+                    "Pak Udin: \"Benar, sebagai sesama pemilik usaha, kamu pasti mengerti susahnya ongkos angkut kemarau.\""
+                },
+                lowRelationshipLines = new[]
+                {
+                    "Bu Warti: \"Hmm, pemilik warung baru datang. Jangan cuma mencari bahan termurah ya.\"",
+                    "Pak Udin: \"Ini urusan internal pasar. Kalau tidak mau beli banyak, sebaiknya jangan ikut memperkeruh.\""
                 }
             });
 
@@ -325,6 +353,8 @@ namespace Karhutla
                     {
                         optionTitle = "Desak Kades Ambil Tindakan Cepat (Diskresi)",
                         choiceDescription = "Yakinkan Pak Kades bahwa keselamatan warga adalah hukum tertinggi dan warung siap jadi posko pembagian masker.",
+                        requiredTierNpcId = "Pak Kades",
+                        requiredTier = RelationshipTier.Kenalan,
                         playerDeltaA = 10f,
                         playerDeltaB = 6f,
                         pairAffinityDelta = 20f,
@@ -341,6 +371,16 @@ namespace Karhutla
                         outcomeNarration = "Solusi swadaya diterima dengan baik. Pak Kades merasa terbantu dan Bidan Ratna segera menyusun daftar logistik darurat.",
                         villageImpact = "Solidaritas warga terbangun menghadapi potensi kabut asap."
                     }
+                },
+                highRelationshipLines = new[]
+                {
+                    "Bidan Ratna: \"Terima kasih sudah datang! Aku tahu kamu peduli kesehatan warga. Tolong bantu yakinkan Pak Kades.\"",
+                    "Pak Kades: \"Saya menghargai masukanmu selama ini. Mari kita cari jalan keluar yang aman secara prosedur maupun kemanusiaan.\""
+                },
+                lowRelationshipLines = new[]
+                {
+                    "Pak Kades: \"Mohon maaf, ini rapat anggaran resmi desa. Kami belum terlalu mengenal rekam jejakmu di sini.\"",
+                    "Bidan Ratna: \"Siapa pun yang peduli keselamatan balita desa berhak bersuara, Pak Kades!\""
                 }
             });
 
@@ -373,7 +413,24 @@ namespace Karhutla
                         pairAffinityDelta = 30f,
                         outcomeNarration = "Dengan bantuanmu, Kang Dedi dan Pak Joko berhasil memodifikasi mesin pompa air lumpur bertekanan tinggi!",
                         villageImpact = "Kecepatan pemadaman relawan Masyarakat Peduli Api meningkat secara signifikan."
+                    },
+                    new CommunityEventOption
+                    {
+                        optionTitle = "Koordinasi Uji Coba Pompa di Posko Relawan",
+                        choiceDescription = "Ajak Kang Dedi dan Pak Joko menguji langsung pompa rakitan dengan persediaan air cadanganmu.",
+                        requiredTierNpcId = "Kang Dedi",
+                        requiredTier = RelationshipTier.Teman,
+                        playerDeltaA = 12f,
+                        playerDeltaB = 10f,
+                        pairAffinityDelta = 35f,
+                        outcomeNarration = "Karena Kang Dedi sudah akrab denganmu, ia langsung membuka stok suku cadang cadangannya. Pompa siap tempur!",
+                        villageImpact = "Pompa air relawan MPA mencapai efisiensi maksimal sebelum api membesar."
                     }
+                },
+                highRelationshipLines = new[]
+                {
+                    "Kang Dedi: \"Eh, kawan baik kita datang! Pas sekali, bantu kami pegang kunci pipa ini sebentar.\"",
+                    "Pak Joko: \"Dengan bantuanmu, perakitan pompa rawa ini pasti selesai lebih cepat!\""
                 }
             });
 
@@ -401,6 +458,8 @@ namespace Karhutla
                     {
                         optionTitle = "Nasihati Rian & Beri Pekerjaan di Warung",
                         choiceDescription = "Peringatkan Rian tentang bahaya memusnahkan kampung sendiri dan tawarkan upah bantu-bantu di warungmu.",
+                        requiredTierNpcId = "Rian",
+                        requiredTier = RelationshipTier.Kenalan,
                         playerDeltaA = 12f,
                         playerDeltaB = 10f,
                         pairAffinityDelta = 25f,
@@ -416,6 +475,124 @@ namespace Karhutla
                         pairAffinityDelta = -10f,
                         outcomeNarration = "Hendra mencatat ciri-ciri pelaku untuk dilaporkan. Rian menjauh dengan perasaan cemas dan malu.",
                         villageImpact = "Patroli aparat di batas desa diperketat."
+                    }
+                },
+                highRelationshipLines = new[]
+                {
+                    "Mas Hendra: \"Syukurlah kamu di sini. Rian lebih mau mendengarkan kalau kamu yang bicara baik-baik padanya.\"",
+                    "Rian: \"Aku... aku cuma bingung cari uang cicilan. Jangan laporkan aku dulu sebelum dengar penjelasanku.\""
+                },
+                lowRelationshipLines = new[]
+                {
+                    "Rian: \"Ngapain kamu ikut mendengarkan?! Aku tidak butuh ceramah dari orang asing!\"",
+                    "Mas Hendra: \"Tenang, Rian. Siapa pun di desa ini berhak mencegah lahannya dibakar.\""
+                }
+            });
+
+            // Event 6: Bu Sari vs Bu Linda (Logistik Dapur Umum)
+            authoredEvents.Add(new CommunityEvent
+            {
+                id = "evt_sari_linda_logistik",
+                title = "Koordinasi Lumbung Pangan & Dapur Umum",
+                npcAId = "Bu Sari",
+                npcBId = "Bu Linda",
+                locationName = "Toko Sembako Bu Linda",
+                meetingPosition = new Vector3(12f, 1f, -4f),
+                preferredPeriod = TimeOfDay.Siang,
+                minDay = 20,
+                minDanger = DangerLevel.Aman,
+                dialogueLines = new[]
+                {
+                    "Bu Sari: \"Linda, kalau kemarau makin parah, stok beras dan air bersih untuk dapur umum harus kita sisihkan dari sekarang.\"",
+                    "Bu Linda: \"Saya setuju, Bu Sari, tapi pembeli mulai menimbun barang. Saya bingung membagi jatah jualan dan cadangan darurat.\""
+                },
+                highRelationshipLines = new[]
+                {
+                    "Bu Sari: \"Kamu sudah seperti keluarga sendiri bagi kami. Menurutmu bagaimana cara mengatur stok warung dan toko sembako?\"",
+                    "Bu Linda: \"Iya, kalau kamu ikut menjaga distribusi pangan, warga pasti lebih tenang.\""
+                },
+                lowRelationshipLines = new[]
+                {
+                    "Bu Linda: \"Urusan stok toko saya agak sensitif sekarang, jangan sampai ada yang menuduh kami menimbun.\""
+                },
+                options = new List<CommunityEventOption>
+                {
+                    new CommunityEventOption
+                    {
+                        optionTitle = "Dukung Pembatasan Pembelian Wajar",
+                        choiceDescription = "Sarankan Bu Linda membatasi pembelian borongan agar semua keluarga kebagian sembako.",
+                        playerDeltaA = 6f,
+                        playerDeltaB = 6f,
+                        pairAffinityDelta = 15f,
+                        outcomeNarration = "Bu Linda menerapkan aturan pembelian wajar. Antrean sembako menjadi tertib dan stok darurat aman.",
+                        villageImpact = "Kepanikan belanja warga mereda."
+                    },
+                    new CommunityEventOption
+                    {
+                        optionTitle = "Bentuk Jejaring Lumbung Bersama Warung",
+                        choiceDescription = "Hubungkan pasokan dapur warungmu dengan lumbung Bu Sari dan Bu Linda untuk cadangan karhutla.",
+                        requiredTierNpcId = "Bu Sari",
+                        requiredTier = RelationshipTier.Teman,
+                        playerDeltaA = 12f,
+                        playerDeltaB = 10f,
+                        pairAffinityDelta = 28f,
+                        outcomeNarration = "Berbekal kepercayaan penuh dari Bu Sari, kalian menyepakati lumbung pangan terpadu untuk fase darurat.",
+                        villageImpact = "Ketahanan pangan desa meningkat signifikan menjelang musim kebakaran."
+                    }
+                }
+            });
+
+            // Event 7: Mas Hendra vs Pak Kades (Transparansi Izin Konsesi)
+            authoredEvents.Add(new CommunityEvent
+            {
+                id = "evt_hendra_kades_transparansi",
+                title = "Desakan Transparansi Izin Konsesi Gambut",
+                npcAId = "Mas Hendra",
+                npcBId = "Pak Kades",
+                locationName = "Balai Desa",
+                meetingPosition = new Vector3(0f, 1f, 20f),
+                preferredPeriod = TimeOfDay.Siang,
+                minDay = 35,
+                minDanger = DangerLevel.Aman,
+                dialogueLines = new[]
+                {
+                    "Mas Hendra: \"Pak Kades, warga berhak melihat dokumen lengkap analisis dampak lingkungan PT Sawit Alam!\"",
+                    "Pak Kades: \"Saudara Hendra, jangan memancing kegaduhan sebelum ada audit resmi dari dinas kabupaten!\"",
+                    "Mas Hendra: \"Kalau menunggu asap mengepung desa, semua sudah terlambat!\""
+                },
+                highRelationshipLines = new[]
+                {
+                    "Mas Hendra: \"Pas sekali kamu datang! Kamu saksi bagaimana warga resah. Dukung tuntutan keterbukaan dokumen ini!\"",
+                    "Pak Kades: \"Saya harap kamu bisa bersikap objektif dan tidak ikut menyebar isu liar.\""
+                },
+                lowRelationshipLines = new[]
+                {
+                    "Pak Kades: \"Ini forum antara media dan pemerintah desa. Kalau tidak berkepentingan, silakan menjauh.\"",
+                    "Mas Hendra: \"Setiap warga desa berkepentingan soal tanah gambut yang terancam dibakar, Pak!\""
+                },
+                options = new List<CommunityEventOption>
+                {
+                    new CommunityEventOption
+                    {
+                        optionTitle = "Minta Dialog Terbuka & Pendinginan Suasana",
+                        choiceDescription = "Usulkan forum resmi warga minggu depan agar semua pihak menyampaikan data secara terbuka.",
+                        playerDeltaA = 4f,
+                        playerDeltaB = 6f,
+                        pairAffinityDelta = 10f,
+                        outcomeNarration = "Ketegangan di Balai Desa sedikit mereda, namun warga tetap menuntut kejelasan berkas izin.",
+                        villageImpact = "Warga semakin sadar akan isu perizinan lahan gambut."
+                    },
+                    new CommunityEventOption
+                    {
+                        optionTitle = "Beri Dukungan Penuh pada Investigasi Hendra",
+                        choiceDescription = "Berdiri bersama Mas Hendra menuntut arsip izin konsesi dibuka di hadapan warga sekarang juga.",
+                        requiredTierNpcId = "Mas Hendra",
+                        requiredTier = RelationshipTier.Teman,
+                        playerDeltaA = 14f,
+                        playerDeltaB = -10f,
+                        pairAffinityDelta = -20f,
+                        outcomeNarration = "Dukunganmu membuat Pak Kades terpojok. Mas Hendra mendapat akses lebih dekat untuk menelusuri arsip Balai Desa.",
+                        villageImpact = "Tekanan publik terhadap pejabat korup meningkat tajam!"
                     }
                 }
             });
@@ -484,6 +661,71 @@ namespace Karhutla
         }
 
         /// <summary>
+        /// Menyusun baris dialog peristiwa yang bercabang sesuai tingkat hubungan pemain dengan kedua NPC.
+        /// </summary>
+        public string[] GetBranchedDialogueLines(CommunityEvent ev)
+        {
+            if (ev == null) return Array.Empty<string>();
+
+            var lines = new List<string>();
+            if (ev.dialogueLines != null) lines.AddRange(ev.dialogueLines);
+
+            var rel = RelationshipSystem.Instance;
+            if (rel == null) return lines.ToArray();
+
+            RelationshipTier tierA = rel.GetTier(ev.npcAId);
+            RelationshipTier tierB = rel.GetTier(ev.npcBId);
+            bool anyHigh = tierA >= RelationshipTier.Teman || tierB >= RelationshipTier.Teman;
+            bool anyLow = tierA == RelationshipTier.Dingin || tierB == RelationshipTier.Dingin;
+
+            if (anyHigh)
+            {
+                if (ev.highRelationshipLines != null && ev.highRelationshipLines.Length > 0)
+                {
+                    lines.AddRange(ev.highRelationshipLines);
+                }
+                else
+                {
+                    string friendlyNpc = tierA >= RelationshipTier.Teman ? ev.npcAId : ev.npcBId;
+                    lines.Add(friendlyNpc + ": \"Syukurlah kamu datang! Karena kita sudah akrab, kami benar-benar menghargai pertimbanganmu.\"");
+                }
+            }
+            else if (anyLow)
+            {
+                if (ev.lowRelationshipLines != null && ev.lowRelationshipLines.Length > 0)
+                {
+                    lines.AddRange(ev.lowRelationshipLines);
+                }
+                else
+                {
+                    string coldNpc = tierA == RelationshipTier.Dingin ? ev.npcAId : ev.npcBId;
+                    lines.Add(coldNpc + ": \"Kenapa kamu ikut mendengarkan? Hubungan kita belum cukup dekat untuk mencampuri urusan ini.\"");
+                }
+            }
+
+            return lines.ToArray();
+        }
+
+        /// <summary>
+        /// Memeriksa apakah opsi keputusan musyawarah terbuka berdasarkan syarat tingkat hubungan pemain.
+        /// </summary>
+        public bool IsOptionUnlocked(CommunityEventOption opt, out string lockReason)
+        {
+            lockReason = "";
+            if (opt == null) return false;
+            if (string.IsNullOrEmpty(opt.requiredTierNpcId)) return true;
+
+            var rel = RelationshipSystem.Instance;
+            if (rel == null) return true;
+
+            RelationshipTier currentTier = rel.GetTier(opt.requiredTierNpcId);
+            if (currentTier >= opt.requiredTier) return true;
+
+            lockReason = "Butuh hubungan " + opt.requiredTier + " dengan " + opt.requiredTierNpcId + " (saat ini: " + currentTier + ")";
+            return false;
+        }
+
+        /// <summary>
         /// Dipanggil saat pemain memilih opsi penyelesaian peristiwa warga.
         /// </summary>
         public void ResolveEvent(CommunityEvent ev, int optionIndex)
@@ -491,6 +733,11 @@ namespace Karhutla
             if (ev == null || optionIndex < 0 || optionIndex >= ev.options.Count) return;
 
             var opt = ev.options[optionIndex];
+            if (!IsOptionUnlocked(opt, out string lockReason))
+            {
+                Notifier.Show("Pilihan terkunci: " + lockReason);
+                return;
+            }
             ev.isResolved = true;
             ev.chosenOptionIndex = optionIndex;
             ev.resolvedDay = TimeManager.Instance != null ? TimeManager.Instance.Day : 1;
@@ -702,34 +949,50 @@ namespace Karhutla
         {
             if (ev == null || ev.isResolved || DialogueManager.Instance == null) return;
 
-            // Putar dialog percakapan antar kedua NPC
-            DialogueManager.Instance.Begin(ev.title, ev.dialogueLines, ShowDecisionModal);
+            // Putar dialog percakapan antar kedua NPC dengan percabangan tingkat hubungan pemain
+            string[] branchedLines = CommunityEventManager.Instance != null
+                ? CommunityEventManager.Instance.GetBranchedDialogueLines(ev)
+                : ev.dialogueLines;
+            DialogueManager.Instance.Begin(ev.title, branchedLines, ShowDecisionModal);
         }
 
         private void ShowDecisionModal()
         {
             if (ev == null || ev.options == null || ev.options.Count == 0) return;
 
+            var mgr = CommunityEventManager.Instance;
             var optA = ev.options[0];
             var optB = ev.options.Count > 1 ? ev.options[1] : null;
 
+            string lockReasonA = "";
+            string lockReasonB = "";
+            bool optAUnlocked = mgr == null || mgr.IsOptionUnlocked(optA, out lockReasonA);
+            bool optBUnlocked = optB != null && (mgr == null || mgr.IsOptionUnlocked(optB, out lockReasonB));
+
             string body = "<b>" + ev.title + "</b>\n" + ev.locationName + "\n\n"
                         + "Bagaimana sikapmu dalam musyawarah ini?\n\n"
-                        + "<b>[E] " + optA.optionTitle + "</b>\n" + optA.choiceDescription + "\n\n";
+                        + "<b>[E] " + optA.optionTitle + "</b>"
+                        + (optAUnlocked ? "" : " <color=#FF7777>[TERKUNCI: " + lockReasonA + "]</color>")
+                        + "\n" + optA.choiceDescription + "\n\n";
 
             if (optB != null)
             {
-                body += "<b>[Q] " + optB.optionTitle + "</b>\n" + optB.choiceDescription;
+                body += "<b>[Q] " + optB.optionTitle + "</b>"
+                      + (optBUnlocked ? "" : " <color=#FF7777>[TERKUNCI: " + lockReasonB + "]</color>")
+                      + "\n" + optB.choiceDescription;
             }
 
             ModalManager.Show(
                 "Keputusan Musyawarah Warga",
                 body,
                 optA.optionTitle,
-                optB != null ? optB.optionTitle : null,
+                optBUnlocked ? optB.optionTitle : null,
                 choiceIndex =>
                 {
-                    CommunityEventManager.Instance.ResolveEvent(ev, choiceIndex);
+                    if (CommunityEventManager.Instance != null)
+                    {
+                        CommunityEventManager.Instance.ResolveEvent(ev, choiceIndex);
+                    }
                 },
                 priority: 1
             );
