@@ -403,5 +403,125 @@ namespace Karhutla.Tests
             Assert.AreEqual(OfficialInvestigationStatus.DiprosesHukum, invSys.OfficialStatus);
             Assert.AreEqual(ForemanInvestigationStatus.Ditahan, invSys.ForemanStatus);
         }
+
+        [Test]
+        public void StoryTimeline_TransitionsAcrossAll7PhasesAndKeyDays()
+        {
+            var time = CreateComponent<TimeManager>();
+            var timeline = CreateComponent<DisasterTimeline>();
+
+            Assert.AreEqual(StoryPhase.Pengenalan, timeline.PhaseForDay(1));
+            Assert.AreEqual(StoryPhase.TandaAwal, timeline.PhaseForDay(20));
+            Assert.AreEqual(StoryPhase.InsidenKorupsi, timeline.PhaseForDay(40));
+            Assert.AreEqual(StoryPhase.Ketegangan, timeline.PhaseForDay(45));
+            Assert.AreEqual(StoryPhase.KebakaranMulai, timeline.PhaseForDay(75));
+            Assert.AreEqual(StoryPhase.FokusSurvival, timeline.PhaseForDay(76));
+            Assert.AreEqual(StoryPhase.PuncakDarurat, timeline.PhaseForDay(95));
+
+            Assert.AreEqual(20, timeline.NextKeyDay(1));
+            Assert.AreEqual(40, timeline.NextKeyDay(20));
+            Assert.AreEqual(45, timeline.NextKeyDay(40));
+            Assert.AreEqual(75, timeline.NextKeyDay(45));
+            Assert.AreEqual(76, timeline.NextKeyDay(75));
+            Assert.AreEqual(95, timeline.NextKeyDay(76));
+            Assert.AreEqual(int.MaxValue, timeline.NextKeyDay(95));
+            Assert.IsTrue(timeline.IsKeyDay(40));
+            Assert.IsTrue(timeline.IsKeyDay(75));
+            Assert.IsFalse(timeline.IsKeyDay(50));
+        }
+
+        [Test]
+        public void NpcDialogueAndSchedule_AdaptDynamicallyPerStoryPhase()
+        {
+            var time = CreateComponent<TimeManager>();
+            var timeline = CreateComponent<DisasterTimeline>();
+            var disaster = CreateComponent<DisasterSystem>();
+
+            var npc = CreateComponent<NpcController>("NPC Bu Sari");
+            npc.npcId = "Bu Sari";
+            npc.npcName = "Bu Sari";
+            npc.normalLines = new[] { "Halo, selamat pagi di warung!" };
+            npc.dangerLines = new[] { "Awas kebakaran!" };
+
+            var sched = npc.gameObject.AddComponent<NpcSchedule>();
+            sched.SetSlot(TimeOfDay.Siang, "Depan Warung", new Vector3(-4f, 1f, 10f), 2f, "Berbelanja");
+            NpcPhaseStoryProfile.ApplyDefaultsIfMissing(npc, sched);
+
+            // 1. Fase Tenang (Hari 1, Siang)
+            time.RestoreState(1, TimeOfDay.Siang, 3, 0, 1440, 1, 0, false);
+            timeline.Resync();
+            sched.ApplySchedule(true);
+            Assert.AreEqual(StoryPhase.Pengenalan, timeline.CurrentPhase);
+            Assert.AreEqual("Depan Warung", sched.CurrentLocationName);
+            StringAssert.Contains("selamat pagi", npc.PreviewDialogueLines()[0]);
+
+            // 2. Fase Tanda Awal (Hari 22, Siang)
+            time.RestoreState(22, TimeOfDay.Siang, 3, 0, 22 * 1440, 22, 0, false);
+            timeline.Resync();
+            sched.ApplySchedule(true);
+            Assert.AreEqual(StoryPhase.TandaAwal, timeline.CurrentPhase);
+            StringAssert.Contains("Sumur", npc.PreviewDialogueLines()[0]);
+
+            // 3. Fase Ketegangan (Hari 50, Siang)
+            time.RestoreState(50, TimeOfDay.Siang, 3, 0, 50 * 1440, 50, 0, false);
+            timeline.Resync();
+            sched.ApplySchedule(true);
+            Assert.AreEqual(StoryPhase.Ketegangan, timeline.CurrentPhase);
+            Assert.AreEqual("Balai Desa", sched.CurrentLocationName);
+            StringAssert.Contains("resah", npc.PreviewDialogueLines()[0]);
+
+            // 4. Fase Kebakaran Mulai (Hari 75, Siang)
+            time.RestoreState(75, TimeOfDay.Siang, 3, 0, 75 * 1440, 75, 0, false);
+            timeline.Resync();
+            disaster.RestoreState(true, true, 75 * 1440, 0f);
+            sched.ApplySchedule(true);
+            Assert.AreEqual(StoryPhase.KebakaranMulai, timeline.CurrentPhase);
+            Assert.AreEqual("Posko Balai Desa", sched.CurrentLocationName);
+            StringAssert.Contains("tas darurat", npc.PreviewDialogueLines()[0]);
+
+            // 5. Fase Puncak Darurat + Bahaya Tinggi -> jadwal darurat aktif
+            time.RestoreState(96, TimeOfDay.Pagi, 4, 0, 96 * 1440, 96, 0, false);
+            timeline.Resync();
+            typeof(DisasterSystem).GetProperty("CurrentDanger").SetValue(disaster, DangerLevel.Bahaya);
+            sched.ApplySchedule(true);
+            Assert.AreEqual(StoryPhase.PuncakDarurat, timeline.CurrentPhase);
+            Assert.IsTrue(sched.IsInEmergency);
+            Assert.AreEqual(sched.emergencyLocationName, sched.CurrentLocationName);
+            StringAssert.Contains("merah pekat", npc.PreviewDialogueLines()[0]);
+        }
+
+        [Test]
+        public void NpcPopulationState_ButuhBantuanAndMengungsi_UpdatesScheduleDialogueAndInteraction()
+        {
+            var time = CreateComponent<TimeManager>();
+            var timeline = CreateComponent<DisasterTimeline>();
+            var disaster = CreateComponent<DisasterSystem>();
+
+            var npc = CreateComponent<NpcController>("NPC Bu Sari");
+            npc.npcId = "Bu Sari";
+            npc.npcName = "Bu Sari";
+            var sched = npc.gameObject.AddComponent<NpcSchedule>();
+            sched.SetSlot(TimeOfDay.Pagi, "Depan Warung", new Vector3(-4f, 1f, 10f), 2f, "Berbelanja");
+            NpcPhaseStoryProfile.ApplyDefaultsIfMissing(npc, sched);
+
+            Assert.IsTrue(npc.vulnerableToDisaster);
+            Assert.IsTrue(npc.canEvacuateOnHighDanger);
+            Assert.IsTrue(npc.CanInteract());
+
+            // Status ButuhBantuan -> dialog bantuan & jadwal berhenti meminta pertolongan
+            npc.SetPopulationState(NpcPopulationState.ButuhBantuan, "dampak kabut asap");
+            Assert.AreEqual(NpcPopulationState.ButuhBantuan, npc.PopulationState);
+            Assert.IsTrue(npc.CanInteract());
+            StringAssert.Contains("BUTUH BANTUAN", npc.GetPrompt());
+            StringAssert.Contains("Oralit", npc.PreviewDialogueLines()[0]);
+            StringAssert.Contains("Membutuhkan bantuan", sched.CurrentActivity);
+
+            // Status Mengungsi -> tidak bisa diajak interaksi, GameObject nonaktif, lokasi pengungsian
+            npc.SetPopulationState(NpcPopulationState.Mengungsi, "situasi kritis");
+            Assert.AreEqual(NpcPopulationState.Mengungsi, npc.PopulationState);
+            Assert.IsFalse(npc.CanInteract());
+            Assert.IsFalse(npc.gameObject.activeSelf);
+            Assert.AreEqual("Posko Pengungsian Luar Desa", sched.CurrentLocationName);
+        }
     }
 }

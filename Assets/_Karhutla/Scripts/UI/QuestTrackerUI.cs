@@ -111,9 +111,10 @@ namespace Karhutla
             if (contentText == null || panelRect == null) return;
 
             contentText.text = BuildTrackerText(isCollapsed);
+            contentText.rectTransform.offsetMax = new Vector2(isCollapsed ? -122f : -14f, -10f);
 
             float targetHeight = isCollapsed
-                ? 44f
+                ? Mathf.Clamp(Mathf.Ceil(contentText.preferredHeight) + 18f, 44f, 84f)
                 : Mathf.Clamp(Mathf.Ceil(contentText.preferredHeight) + 20f, 96f, MaxPanelHeight);
 
             if (Mathf.Abs(panelRect.sizeDelta.y - targetHeight) > 1f)

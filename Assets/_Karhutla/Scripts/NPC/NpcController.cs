@@ -3,6 +3,13 @@ using UnityEngine;
 
 namespace Karhutla
 {
+    [System.Serializable]
+    public class PhaseDialogueSet
+    {
+        public StoryPhase phase;
+        [TextArea(2, 4)] public string[] lines;
+    }
+
     /// <summary>
     /// NPC dummy: berjalan acak di sekitar titik awalnya, berhenti dan menghadap pemain saat diajak bicara.
     /// Dialog berbeda tergantung kondisi: ada kebakaran (Waspada ke atas), malam hari, atau normal.
@@ -36,6 +43,11 @@ namespace Karhutla
         [TextArea(2, 4)] public string[] bondingLines;
         [Tooltip("Cerita khusus setelah 'Habiskan waktu bersama' pada hubungan Dekat. Kosong = memakai bondingLines.")]
         [TextArea(2, 4)] public string[] closeBondingLines;
+
+        [Header("Dialog Dinamis per Fase Cerita (GDD Bab 8.2 & 8.3)")]
+        public List<PhaseDialogueSet> phaseDialogues = new List<PhaseDialogueSet>();
+        [Tooltip("Dialog saat NPC berstatus ButuhBantuan dan belum ditolong.")]
+        [TextArea(2, 4)] public string[] needHelpLines;
 
         [Header("Info tambahan (hubungan Teman ke atas, data nyata dari game)")]
         [Tooltip("Menambahkan info kondisi api (jarak, arah, saran) ke dialog.")]
@@ -149,6 +161,9 @@ namespace Karhutla
 
             if (DisasterSystem.Instance != null) DisasterSystem.Instance.OnDangerChanged += HandleDangerChanged;
             if (TimeManager.Instance != null) TimeManager.Instance.OnDayChanged += HandleDayChangedForPopulation;
+            if (DisasterTimeline.Instance != null) DisasterTimeline.Instance.OnPhaseChanged += HandleStoryPhaseChanged;
+
+            NpcPhaseStoryProfile.ApplyDefaultsIfMissing(this, GetComponent<NpcSchedule>());
         }
 
         private void OnDestroy()
@@ -156,6 +171,7 @@ namespace Karhutla
             AllNpcs.Remove(this);
             if (DisasterSystem.Instance != null) DisasterSystem.Instance.OnDangerChanged -= HandleDangerChanged;
             if (TimeManager.Instance != null) TimeManager.Instance.OnDayChanged -= HandleDayChangedForPopulation;
+            if (DisasterTimeline.Instance != null) DisasterTimeline.Instance.OnPhaseChanged -= HandleStoryPhaseChanged;
         }
 
         private void Update()
@@ -416,6 +432,17 @@ namespace Karhutla
                     Notifier.Show(npcName + " membutuhkan bantuan segera (" + itemName + ")!");
                 }
             }
+
+            var sched = GetComponent<NpcSchedule>();
+            if (sched != null) sched.ApplySchedule(immediate: true);
+        }
+
+        private void HandleStoryPhaseChanged(StoryPhase newPhase)
+        {
+            if (newPhase >= StoryPhase.PuncakDarurat && DisasterSystem.Instance != null)
+            {
+                HandleDangerChanged(DisasterSystem.Instance.CurrentDanger);
+            }
         }
 
         private void HandleDangerChanged(DangerLevel level)
@@ -504,7 +531,30 @@ namespace Karhutla
             DialogueManager.Instance.Begin(SpeakerLabel(tier), lines.ToArray(), OnDialogueEnd);
         }
 
-        // Prioritas dialog: status korupsi pejabat > bahaya > kesal (terlalu sering diajak bicara) > malam > tingkat hubungan (Dingin/Dekat/Teman) > biasa.
+        public void SetPhaseDialogue(StoryPhase phase, params string[] lines)
+        {
+            if (lines == null || lines.Length == 0) return;
+            for (int i = 0; i < phaseDialogues.Count; i++)
+            {
+                if (phaseDialogues[i] != null && phaseDialogues[i].phase == phase)
+                {
+                    phaseDialogues[i].lines = lines;
+                    return;
+                }
+            }
+            phaseDialogues.Add(new PhaseDialogueSet { phase = phase, lines = lines });
+        }
+
+        /// <summary>Mengembalikan baris dialog yang aktif saat ini (untuk percakapan maupun pengujian).</summary>
+        public string[] PreviewDialogueLines()
+        {
+            var rel = RelationshipSystem.Instance;
+            RelationshipTier tier = rel != null ? rel.GetTier(NpcId) : RelationshipTier.Kenalan;
+            bool annoyed = rel != null && rel.IsAnnoyed(NpcId);
+            return ChooseLines(tier, annoyed);
+        }
+
+        // Prioritas dialog: status korupsi pejabat > butuh bantuan > bahaya/fase bencana > kesal > malam > fase cerita > tingkat hubungan > biasa.
         private string[] ChooseLines(RelationshipTier tier, bool annoyed)
         {
             var invSys = InvestigationSystem.Instance;
@@ -527,9 +577,25 @@ namespace Karhutla
                 }
             }
 
+            if (populationState == NpcPopulationState.ButuhBantuan)
+            {
+                if (needHelpLines != null && needHelpLines.Length > 0) return needHelpLines;
+                var def = ItemDatabase.Get(assistanceItemId);
+                string itemName = def != null ? def.DisplayName : assistanceItemId;
+                return new[] { "Tolong... aku sesak napas dan butuh " + itemName + " secepatnya!" };
+            }
+
+            var timeline = DisasterTimeline.Instance;
             var disaster = DisasterSystem.Instance;
-            if (disaster != null && disaster.CurrentDanger >= DangerLevel.Waspada && dangerLines != null && dangerLines.Length > 0)
-                return dangerLines;
+            if (disaster != null && disaster.CurrentDanger >= DangerLevel.Waspada)
+            {
+                if (timeline != null && timeline.CurrentPhase >= StoryPhase.KebakaranMulai)
+                {
+                    string[] firePhaseLines = FindPhaseDialogueLines(timeline.CurrentPhase, true);
+                    if (firePhaseLines != null && firePhaseLines.Length > 0) return firePhaseLines;
+                }
+                if (dangerLines != null && dangerLines.Length > 0) return dangerLines;
+            }
 
             if (annoyed)
                 return (annoyedLines != null && annoyedLines.Length > 0)
@@ -540,11 +606,46 @@ namespace Karhutla
             if (time != null && time.Period == TimeOfDay.Malam && nightLines != null && nightLines.Length > 0)
                 return nightLines;
 
+            if (timeline != null && timeline.CurrentPhase != StoryPhase.Pengenalan)
+            {
+                string[] phaseLines = FindPhaseDialogueLines(timeline.CurrentPhase, false);
+                if (phaseLines != null && phaseLines.Length > 0) return phaseLines;
+            }
+
             if (tier == RelationshipTier.Dingin && coldLines != null && coldLines.Length > 0) return coldLines;
             if (tier == RelationshipTier.Dekat && closeLines != null && closeLines.Length > 0) return closeLines;
             if (tier >= RelationshipTier.Teman && friendlyLines != null && friendlyLines.Length > 0) return friendlyLines;
 
             return normalLines;
+        }
+
+        private string[] FindPhaseDialogueLines(StoryPhase phase, bool disasterStageOnly)
+        {
+            string[] exact = FindExactPhaseDialogue(phase);
+            if (exact != null && exact.Length > 0) return exact;
+
+            if (phase == StoryPhase.PuncakDarurat)
+                return FindExactPhaseDialogue(StoryPhase.FokusSurvival) ?? FindExactPhaseDialogue(StoryPhase.KebakaranMulai);
+            if (phase == StoryPhase.FokusSurvival)
+                return FindExactPhaseDialogue(StoryPhase.KebakaranMulai);
+            if (disasterStageOnly) return null;
+
+            if (phase == StoryPhase.Ketegangan)
+                return FindExactPhaseDialogue(StoryPhase.InsidenKorupsi);
+            if (phase == StoryPhase.TandaAwal)
+                return FindExactPhaseDialogue(StoryPhase.Pengenalan);
+
+            return null;
+        }
+
+        private string[] FindExactPhaseDialogue(StoryPhase phase)
+        {
+            for (int i = 0; i < phaseDialogues.Count; i++)
+            {
+                if (phaseDialogues[i] != null && phaseDialogues[i].phase == phase && phaseDialogues[i].lines != null && phaseDialogues[i].lines.Length > 0)
+                    return phaseDialogues[i].lines;
+            }
+            return null;
         }
 
         // Info tambahan untuk Teman ke atas. Isinya diambil dari kondisi game yang sebenarnya, bukan teks tetap.

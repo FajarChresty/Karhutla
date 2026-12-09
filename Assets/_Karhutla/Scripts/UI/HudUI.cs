@@ -77,9 +77,9 @@ namespace Karhutla
             maskText = UIFactory.CreateText(root, "Teks Masker", 22, TextAnchor.LowerLeft, new Color(0.7f, 0.95f, 1f));
             UIFactory.Place(maskText.rectTransform, anchor, pivot, new Vector2(30f, 272f), new Vector2(340f, 30f));
 
-            // Toast notifikasi (tengah bawah) - diperkecil agar tidak menutupi tengah layar
+            // Toast notifikasi (tengah bawah, di antara bar survival dan bantuan kontrol agar tidak menutupi modal tengah layar)
             toastText = UIFactory.CreateText(root, "Teks Toast", 18, TextAnchor.LowerCenter, Color.white);
-            UIFactory.Place(toastText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 260f), new Vector2(700f, 90f));
+            UIFactory.Place(toastText.rectTransform, new Vector2(0.5f, 0f), new Vector2(0.5f, 0f), new Vector2(0f, 36f), new Vector2(680f, 90f));
             var shadow = toastText.gameObject.AddComponent<Shadow>();
             shadow.effectDistance = new Vector2(1.5f, -1.5f);
 
@@ -203,6 +203,16 @@ namespace Karhutla
 
         private void UpdateToasts()
         {
+            bool overlayOpen = (MenuScreenRegistry.Active != null && MenuScreenRegistry.Active.IsOpen)
+                || (GameMenuUI.Instance != null && GameMenuUI.Instance.IsMenuOpen)
+                || (EndingManager.Instance != null && EndingManager.Instance.IsEndingActive);
+
+            if (toastText.gameObject.activeSelf == overlayOpen)
+            {
+                toastText.gameObject.SetActive(!overlayOpen);
+            }
+            if (overlayOpen) return;
+
             toasts.RemoveAll(t => t.expireAt < Time.unscaledTime);
 
             sb.Length = 0;

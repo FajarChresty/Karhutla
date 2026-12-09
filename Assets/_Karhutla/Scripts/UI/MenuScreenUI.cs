@@ -42,7 +42,11 @@ namespace Karhutla
 
             var screen = MenuScreenRegistry.Active;
             bool show = screen != null && screen.IsOpen;
-            if (panelObject.activeSelf != show) panelObject.SetActive(show);
+            if (panelObject.activeSelf != show)
+            {
+                panelObject.SetActive(show);
+                if (show) panelRect.SetAsLastSibling();
+            }
             if (!show) return;
 
             bool isModal = screen is ModalManager;
@@ -51,7 +55,7 @@ namespace Karhutla
                 wasModalMode = isModal;
                 if (isModal)
                 {
-                    UIFactory.Place(panelRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -15f), new Vector2(820f, 480f));
+                    UIFactory.Place(panelRect, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0f, -15f), new Vector2(820f, 520f));
                     titleText.fontSize = 28;
                     bodyText.fontSize = 21;
                 }
