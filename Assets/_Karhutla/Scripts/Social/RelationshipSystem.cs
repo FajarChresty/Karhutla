@@ -86,15 +86,15 @@ namespace Karhutla
         public float temanThreshold = 25f;
         public float dekatThreshold = 60f;
 
-        [Header("Kenaikan dari interaksi (NILAI SEMENTARA, maksimal sekali per hari per jenis)")]
-        public float talkGain = 2f;
+        [Header("Kenaikan dari interaksi (Dikalibrasi, maksimal sekali per hari per jenis)")]
+        public float talkGain = 2.5f;
         public float dedicatedTimeGain = 8f;
         public float barterGain = 3f;
         [Tooltip("Hadiah dari pemain (maksimal 1 hadiah positif per warga per hari). Suka = barang kesukaan warga, Biasa = barang lain yang masih layak.")]
         public float giftLikedGain = 6f;
         public float giftNeutralGain = 2f;
         [Tooltip("Batas total kenaikan per NPC per hari (mencegah lonjakan).")]
-        public float dailyGainCap = 10f;
+        public float dailyGainCap = 12f;
         [Tooltip("Pengali kenaikan menurut tingkat saat ini: Dingin, Kenalan, Teman, Dekat. Makin dekat makin lambat.")]
         public float[] tierGainMultiplier = { 1.2f, 1f, 0.75f, 0.5f };
 
@@ -108,7 +108,7 @@ namespace Karhutla
         [Tooltip("Batas total penurunan per NPC per hari.")]
         public float dailyLossCap = 5f;
         [Tooltip("Hari tanpa interaksi sebelum hubungan mulai menurun. 0 = tidak ada penurunan karena diabaikan.")]
-        public int neglectGraceDays = 4;
+        public int neglectGraceDays = 6;
         public float neglectLossPerDay = 1f;
         [Tooltip("Penurunan karena diabaikan berhenti di nilai ini (default = batas Kenalan).")]
         public float neglectFloor = 0f;
@@ -215,10 +215,12 @@ namespace Karhutla
 
         private void HandleDayChanged(int day)
         {
+            bool isPlotSkip = PlotPointSkipManager.Instance != null && PlotPointSkipManager.Instance.IsPlotSkipping;
             foreach (var e in entries.Values)
             {
                 ResetDailyFlags(e, day);
-                ApplyNeglect(e, day);
+                if (!isPlotSkip) ApplyNeglect(e, day);
+                else e.LastDecayDay = day;
             }
             Save();
         }

@@ -209,7 +209,7 @@ namespace Karhutla.EditorTools
             barter.offers.Add(new BarterOffer { itemId = ItemDatabase.Obat, stock = 1, maxStock = 2, minTier = RelationshipTier.Dekat });
 
             var sched = go.AddComponent<NpcSchedule>();
-            sched.SetSlot(TimeOfDay.Pagi, "Warung Makan", new Vector3(14f, 1f, 3.8f), 2.5f, "Belanja sarapan & ngobrol pagi");
+            sched.SetSlot(TimeOfDay.Pagi, "Warung Makan", new Vector3(17f, 1f, 13.5f), 2.5f, "Belanja sarapan & ngobrol pagi");
             sched.SetSlot(TimeOfDay.Siang, "Rumah Bu Sari", new Vector3(-4f, 1f, 10f), 3f, "Menjahit baju dan menjemur kain");
             sched.SetSlot(TimeOfDay.Malam, "Rumah Bu Sari", new Vector3(-4f, 1f, 10f), 1f, "Istirahat malam di rumah");
             sched.emergencyLocationName = "Dapur Umum Balai Desa";
@@ -349,7 +349,7 @@ namespace Karhutla.EditorTools
             var sched = go.AddComponent<NpcSchedule>();
             sched.SetSlot(TimeOfDay.Pagi, "Pasar Desa", new Vector3(-34f, 1f, -4f), 2.5f, "Menjual hasil panen sayur");
             sched.SetSlot(TimeOfDay.Siang, "Ladang Gambut", new Vector3(-44f, 1f, -16f), 3.5f, "Menyiram bedengan sayur & parit");
-            sched.SetSlot(TimeOfDay.Malam, "Rumah Bu Warti", new Vector3(-30f, 1f, 14f), 1.5f, "Mengemas benih & istirahat");
+            sched.SetSlot(TimeOfDay.Malam, "Rumah Bu Warti", new Vector3(-32f, 1f, 14f), 1.5f, "Mengemas benih & istirahat");
             sched.emergencyLocationName = "Posko Balai Desa";
             sched.emergencyDestination = new Vector3(0f, 1f, 24f);
             sched.emergencyActivity = "Menyelamatkan bibit & pasokan pangan";
@@ -416,7 +416,7 @@ namespace Karhutla.EditorTools
 
             var sched = go.AddComponent<NpcSchedule>();
             sched.SetSlot(TimeOfDay.Pagi, "Kantor Balai Desa", new Vector3(0f, 1f, 28f), 2.5f, "Memeriksa administrasi & arsip desa");
-            sched.SetSlot(TimeOfDay.Siang, "Warung Makan", new Vector3(14f, 1f, 3.8f), 2f, "Makan siang & serap aspirasi warga");
+            sched.SetSlot(TimeOfDay.Siang, "Warung Makan", new Vector3(17f, 1f, 13.5f), 2f, "Makan siang & serap aspirasi warga");
             sched.SetSlot(TimeOfDay.Malam, "Balai Desa", new Vector3(0f, 1f, 28f), 1.5f, "Rapat koordinasi pimpinan");
             sched.emergencyLocationName = "Posko Komando Bencana";
             sched.emergencyDestination = new Vector3(0f, 1f, 28f);
@@ -612,7 +612,7 @@ namespace Karhutla.EditorTools
             var sched = go.AddComponent<NpcSchedule>();
             sched.SetSlot(TimeOfDay.Pagi, "Pasar Desa", new Vector3(-34f, 1f, -4f), 2f, "Berdagang sembako di lapak pasar");
             sched.SetSlot(TimeOfDay.Siang, "Toko Kelontong", new Vector3(-24f, 1f, -16f), 2f, "Kulakan grosir & ngobrol stok dagang");
-            sched.SetSlot(TimeOfDay.Malam, "Rumah Warga", new Vector3(-30f, 1f, 14f), 1f, "Menghitung omset & rekap pembukuan");
+            sched.SetSlot(TimeOfDay.Malam, "Rumah Warga", new Vector3(-32f, 1f, 14f), 1f, "Menghitung omset & rekap pembukuan");
             sched.emergencyLocationName = "Gudang Logistik Desa";
             sched.emergencyDestination = new Vector3(4f, 1f, -16f);
             sched.emergencyActivity = "Membantu inventaris bantuan pangan";
@@ -738,7 +738,7 @@ namespace Karhutla.EditorTools
 
             var sched = go.AddComponent<NpcSchedule>();
             sched.SetSlot(TimeOfDay.Pagi, "Batas Hutan Gambut", new Vector3(0f, 1f, 32f), 4f, "Dokumentasi titik panas & kanal air");
-            sched.SetSlot(TimeOfDay.Siang, "Warung Makan", new Vector3(14f, 1f, 3.8f), 2f, "Makan siang & menulis catatan liputan");
+            sched.SetSlot(TimeOfDay.Siang, "Warung Makan", new Vector3(17f, 1f, 13.5f), 2f, "Makan siang & menulis catatan liputan");
             sched.SetSlot(TimeOfDay.Malam, "Pojok Baca Siti", new Vector3(-14f, 1f, 4f), 2.5f, "Wawancara narasumber investigasi");
             sched.emergencyLocationName = "Pusat Media Informasi";
             sched.emergencyDestination = new Vector3(0f, 1f, 28f);
@@ -866,7 +866,7 @@ namespace Karhutla.EditorTools
 
             var sched = go.AddComponent<NpcSchedule>();
             sched.SetSlot(TimeOfDay.Pagi, "Bale-bale Desa", new Vector3(-4f, 1f, -14f), 3f, "Duduk mencari peluang kerja harian");
-            sched.SetSlot(TimeOfDay.Siang, "Warung Kopi", new Vector3(14f, 1f, 3.8f), 2f, "Bantu angkat galon air di warung");
+            sched.SetSlot(TimeOfDay.Siang, "Warung Kopi", new Vector3(17f, 1f, 13.5f), 2f, "Bantu angkat galon air di warung");
             sched.SetSlot(TimeOfDay.Malam, "Posko Relawan", new Vector3(26f, 1f, 28f), 2.5f, "Main gitar & kumpul pemuda");
             sched.emergencyLocationName = "Posko Relawan Pemadam";
             sched.emergencyDestination = new Vector3(26f, 1f, 28f);
@@ -1061,8 +1061,8 @@ namespace Karhutla.EditorTools
 
             var sched = go.AddComponent<NpcSchedule>();
             sched.SetSlot(TimeOfDay.Pagi, "Pojok Baca", new Vector3(-14f, 1f, 4f), 2f, "Merapikan perpustakaan & belajar");
-            sched.SetSlot(TimeOfDay.Siang, "Warung Makan", new Vector3(14f, 1f, 3.8f), 2f, "Makan siang & bantu sapu teras");
-            sched.SetSlot(TimeOfDay.Malam, "Rumah Warga", new Vector3(-30f, 1f, 14f), 1f, "Mengerjakan tugas sekolah di rumah");
+            sched.SetSlot(TimeOfDay.Siang, "Warung Makan", new Vector3(17f, 1f, 13.5f), 2f, "Makan siang & bantu sapu teras");
+            sched.SetSlot(TimeOfDay.Malam, "Rumah Warga", new Vector3(-32f, 1f, 14f), 1f, "Mengerjakan tugas sekolah di rumah");
             sched.emergencyLocationName = "Ruang Anak Posko";
             sched.emergencyDestination = new Vector3(0f, 1f, 24f);
             sched.emergencyActivity = "Pendampingan psikososial anak-anak";

@@ -40,6 +40,10 @@ namespace Karhutla
         private bool isTransitionActive = false;
         private Action pendingOnComplete = null;
 
+        /// <summary>True selama lompatan hari Plot Point Skip sedang dieksekusi di TimeManager.</summary>
+        public bool IsPlotSkipping { get; private set; }
+        public bool IsTransitionActive => isTransitionActive;
+
         private void Awake()
         {
             Instance = this;
@@ -79,6 +83,7 @@ namespace Karhutla
         /// </summary>
         private void BuildTransitionUI()
         {
+            if (!Application.isPlaying || UIFactory.Canvas == null) return;
             Transform canvasRoot = UIFactory.Canvas.transform;
 
             // Panel latar belakang hitam elegan layar penuh
@@ -132,8 +137,17 @@ namespace Karhutla
             // Eksekusi lompatan hari di TimeManager
             var survival = SurvivalSystem.Instance;
             if (survival != null) survival.IsSleeping = true;
-            int elapsed = time.SkipDays(daysToSkip);
-            if (survival != null) survival.IsSleeping = false;
+            IsPlotSkipping = true;
+            int elapsed;
+            try
+            {
+                elapsed = time.SkipDays(daysToSkip);
+            }
+            finally
+            {
+                IsPlotSkipping = false;
+                if (survival != null) survival.IsSleeping = false;
+            }
 
             int newDay = time.Day;
             string newWeekday = time.WeekdayName(newDay);
@@ -161,6 +175,30 @@ namespace Karhutla
         }
 
         /// <summary>
+        /// Memicu skenario plot point skip berdasarkan ID skenario di DummyStoryData.DefaultPlotSkips.
+        /// Dipakai oleh DisasterTimeline dan ScriptedStorylineEventManager pada transisi fase cerita.
+        /// </summary>
+        public bool TriggerScenarioById(string scenarioId, Action onComplete = null)
+        {
+            if (!allowAutoPlotSkips || isTransitionActive || string.IsNullOrEmpty(scenarioId)) return false;
+            var time = TimeManager.Instance;
+            if (time == null || time.FinalDayEnded || time.IsSkipping) return false;
+            if (DummyStoryData.DefaultPlotSkips == null) return false;
+
+            for (int i = 0; i < DummyStoryData.DefaultPlotSkips.Count; i++)
+            {
+                var scenario = DummyStoryData.DefaultPlotSkips[i];
+                if (scenario != null && scenario.id == scenarioId)
+                {
+                    currentScenarioIndex = (i + 1) % DummyStoryData.DefaultPlotSkips.Count;
+                    TriggerPlotSkip(scenario.daysToSkip, scenario.title, scenario.transitionNarration, onComplete);
+                    return true;
+                }
+            }
+            return false;
+        }
+
+        /// <summary>
         /// Memicu skenario plot point skip dummy berikutnya dari database.
         /// Sangat berguna untuk pengujian dan otomasi alur cerita 4 bulan.
         /// </summary>
@@ -178,6 +216,13 @@ namespace Karhutla
         private void ShowTransition(string title, string narration, int fromDay, int fromMonth, int fromDayInMonth, string fromWeekday, int toDay, int toMonth, int toDayInMonth, string toWeekday, int elapsed)
         {
             if (transitionPanel == null) BuildTransitionUI();
+            if (transitionPanel == null)
+            {
+                var callback = pendingOnComplete;
+                pendingOnComplete = null;
+                if (callback != null) callback();
+                return;
+            }
 
             titleText.text = "PLOT POINT: " + (string.IsNullOrEmpty(title) ? "WAKTU BERLALU" : title.ToUpper());
             narrationText.text = narration;

@@ -31,12 +31,16 @@ namespace Karhutla
         [Header("Asap")]
         [Tooltip("Seberapa cepat Smoke Exposure mengejar nilai udara sekitar (per menit game).")]
         public float smokeFollowRate = 0.045f;
-        [Tooltip("Masker mengalikan paparan asap dengan nilai ini (0.3 = menyaring 70%).")]
-        public float maskFilterFactor = 0.3f;
+        [Tooltip("Seberapa cepat Smoke Exposure naik/turun per detik nyata saat berjalan di area asap.")]
+        public float realTimeSmokeFollowRate = 0.7f;
+        [Tooltip("Masker mengalikan paparan asap dengan nilai ini (0.25 = menyaring 75%).")]
+        public float maskFilterFactor = 0.25f;
 
         [Header("Kesehatan")]
         public float smokeDamageThreshold = 60f;
-        public float smokeDamageMax = 0.25f;
+        public float smokeDamageMax = 0.18f;
+        [Tooltip("Damage kesehatan per detik nyata saat paparan asap melewati ambang bahaya.")]
+        public float realTimeSmokeDamagePerSecond = 1.8f;
 
         [Header("Kondisi Fatal / Game Over (GDD Bab 7.7)")]
         [Tooltip("Jika true, kehabisan Health saat kebakaran aktif langsung memicu Game Over.")]
@@ -97,17 +101,54 @@ namespace Karhutla
 
         private void Update()
         {
+            if (GameState.InputLocked) return;
+
             // Berlari membuat cepat lelah (dihitung per detik nyata).
             var player = PlayerController.Instance;
-            if (player != null && player.IsSprinting && !GameState.InputLocked)
+            if (player != null && player.IsSprinting)
             {
                 Fatigue = Mathf.Clamp(Fatigue + sprintFatiguePerSecond * Time.deltaTime, 0f, 100f);
             }
+
+            // Paparan asap juga berjalan real-time saat pemain berada di area kebakaran/asap
+            var disaster = DisasterSystem.Instance;
+            if (disaster != null && disaster.FireStarted && player != null)
+            {
+                float ambientSmoke = disaster.GetSmokeIntensityAt(player.transform.position);
+                float target = ambientSmoke * 100f * (IsMasked ? maskFilterFactor : 1f);
+                float rate = target > SmokeExposure ? realTimeSmokeFollowRate : realTimeSmokeFollowRate * 0.5f;
+                SmokeExposure = Mathf.Clamp(SmokeExposure + (target - SmokeExposure) * Mathf.Clamp01(rate * Time.deltaTime), 0f, 100f);
+
+                if (SmokeExposure >= smokeDamageThreshold && realTimeSmokeDamagePerSecond > 0f)
+                {
+                    float dmg = (SmokeExposure - smokeDamageThreshold) / (100f - smokeDamageThreshold) * realTimeSmokeDamagePerSecond * Time.deltaTime;
+                    Health = Mathf.Clamp(Health - dmg, 0f, 100f);
+                    CheckHealthState();
+                }
+            }
+        }
+
+        private void CheckHealthState()
+        {
+            if (Health > 0f && Health <= 25f && !lowHealthWarned)
+            {
+                lowHealthWarned = true;
+                Notifier.Show("PERINGATAN KRITIS: Kesehatanmu sangat rendah (" + Mathf.RoundToInt(Health) + "%)! Segera makan, minum, pakai masker, atau istirahat!");
+            }
+            else if (Health > 40f)
+            {
+                lowHealthWarned = false;
+            }
+
+            if (Health <= 0f) Collapse();
         }
 
         /// <summary>Dipanggil tiap 1 menit waktu game.</summary>
         private void Tick()
         {
+            // Saat Plot Point Skip otomatis (lompatan beberapa minggu cerita), kebutuhan survival tidak dikuras agar pemain tidak pingsan/mati di luar layar
+            if (PlotPointSkipManager.Instance != null && PlotPointSkipManager.Instance.IsPlotSkipping) return;
+
             var time = TimeManager.Instance;
 
             // 1) Lapar, haus, lelah

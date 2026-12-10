@@ -16,9 +16,9 @@ namespace Karhutla
     {
         public static BankruptcySystem Instance { get; private set; }
 
-        [Header("Ambang Batas Keuangan (NILAI SEMENTARA)")]
-        [Tooltip("Batas modal minimal untuk dapat membeli bahan makanan termurah di pasar.")]
-        public int minimumCapitalThreshold = 5000;
+        [Header("Ambang Batas Keuangan (Dikalibrasi)")]
+        [Tooltip("Batas modal minimal untuk dapat membeli bahan hidangan termurah di pasar (Teh+Air / Pisang+Tepung = Rp 6.500).")]
+        public int minimumCapitalThreshold = 6500;
 
         [Tooltip("Berapa hari berturut-turut dalam kondisi kritis sebelum dinyatakan Game Over.")]
         public int allowedCriticalDays = 2;
@@ -68,6 +68,12 @@ namespace Karhutla
             {
                 IsInFinancialCrisis = false;
                 ConsecutiveCriticalDays = 0;
+                return;
+            }
+
+            // Abaikan evaluasi saat Plot Point Skip otomatis berjalan agar transisi narasi tidak memicu bangkrut mendadak
+            if (PlotPointSkipManager.Instance != null && PlotPointSkipManager.Instance.IsPlotSkipping)
+            {
                 return;
             }
 

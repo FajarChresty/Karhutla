@@ -138,13 +138,13 @@ namespace Karhutla.EditorTools
             Barrier(env, "Batas_Timur", new Vector3(115f, 2f, 25f), new Vector3(1f, 4f, 225f));
             Barrier(env, "Batas_Barat", new Vector3(-115f, 2f, 25f), new Vector3(1f, 4f, 225f));
 
-            // Rumah-rumah & Fasilitas Desa (GDD Bab 6 & 8)
+            // Rumah-rumah & Fasilitas Desa (GDD Bab 6 & 8) — diberi jarak aman antar bangunan
             var houses = new GameObject("Rumah").transform;
             CreateHouse(houses, "Rumah Pak RT", new Vector2(-16f, 16f), new Vector3(7f, 3.2f, 6f), wall, roof,
                 "Rumah Pak RT Bambang. Tempat tinggal sesepuh lingkungan warga RT 02.");
-            CreateHouse(houses, "Rumah Warga", new Vector2(-30f, 14f), new Vector3(7f, 3.2f, 6f), wall, roof,
+            CreateHouse(houses, "Rumah Warga", new Vector2(-32f, 14f), new Vector3(7f, 3.2f, 6f), wall, roof,
                 "Rumah warga desa.");
-            CreateHouse(houses, "Gudang Desa", new Vector2(6f, -18f), new Vector3(7f, 3.2f, 5.5f), wall, roof,
+            CreateHouse(houses, "Gudang Desa", new Vector2(8f, -20f), new Vector3(7f, 3.2f, 5.5f), wall, roof,
                 "Gudang logistik dan persediaan darurat desa.");
             VillageRosterBuilder.BuildLandmarks(houses, wall, roof, wood, metal);
 
@@ -157,81 +157,253 @@ namespace Karhutla.EditorTools
             rest.interactRange = 2.5f;
             AddLabel(baleRoot, new Vector3(0f, 1.6f, 0f), "Bale-bale", Color.white, 0.8f);
 
-            // ---------- Warung & Rumah Pemain (GDD Bab 3.2: layout operasional Diner Dash) ----------
-            // Area: Dapur/Persiapan (kiri), Gudang + Kulkas (kanan), Area Pelayanan (kasir), Area Pelanggan (3 meja di depan).
+            // ---------- Warung & Rumah Pemain (Sesuai Denah 1-14: Open-Top Cutaway agar kamera & pemain leluasa) ----------
             var warungRoot = new GameObject("Warung").transform;
             Material white = Mat("Kulkas", new Color(0.92f, 0.95f, 0.97f));
             Material stove = Mat("Kompor", new Color(0.18f, 0.18f, 0.2f));
             Material chair = Mat("Kursi", new Color(0.6f, 0.4f, 0.25f));
+            Material floorTile = Mat("Lantai_Keramik", new Color(0.82f, 0.78f, 0.7f));
+            Material patioMat = Mat("Lantai_Halaman", new Color(0.65f, 0.64f, 0.58f));
+            Material glassMat = Mat("Kaca_Etalase", new Color(0.65f, 0.85f, 0.92f));
+            Material bedMat = Mat("Kasur", new Color(0.32f, 0.52f, 0.78f));
+            Material fanMat = Mat("Kipas", new Color(0.25f, 0.65f, 0.75f));
+            Material tvScreenMat = Mat("Layar_TV", new Color(0.08f, 0.08f, 0.1f));
 
-            // Lantai panggung kayu Warung (memberikan batas ruang yang rapi dan tertata)
-            Prim(PrimitiveType.Cube, "Warung Lantai Panggung", warungRoot, new Vector3(14f, 0.05f, 6.5f), new Vector3(11f, 0.1f, 9.5f), wood, true);
+            // Lantai Utama Komplek Rumah & Warung (X: 5..23, Z: 0..17.5)
+            Prim(PrimitiveType.Cube, "Lantai Komplek Rumah & Warung", warungRoot, new Vector3(14f, 0.03f, 8.75f), new Vector3(18f, 0.06f, 17.5f), floorTile, true);
 
-            // Rumah Pemain (Menyatu di bagian belakang warung sesuai GDD Bab 3.2)
-            CreateHouse(houses, "Rumah Pemain", new Vector2(14f, 16f), new Vector3(8f, 3.5f, 6f), warungWall, warungRoof,
-                "Rumah tinggal pemain di belakang warung makan.");
+            // 1. HALAMAN (Kiri Atas: X 5..12, Z 11.5..17.5)
+            var halamanFloor = Prim(PrimitiveType.Cube, "1. Halaman", warungRoot, new Vector3(8.5f, 0.07f, 14.5f), new Vector3(7f, 0.06f, 6f), patioMat, true);
+            var halamanInt = halamanFloor.AddComponent<SimpleInteractable>();
+            halamanInt.promptText = "Periksa Halaman Warung";
+            halamanInt.message = "Halaman depan rumah dan warung. Tempat terbuka untuk menyambut warga.";
+            AddLabel(warungRoot, new Vector3(8.5f, 1.5f, 14.5f), "1. Halaman", new Color(0.85f, 1f, 0.75f), 0.9f);
 
-            Prim(PrimitiveType.Cube, "Warung Dinding Belakang", warungRoot, new Vector3(14f, 1.5f, 11f), new Vector3(10f, 3f, 0.4f), warungWall, true);
-            Prim(PrimitiveType.Cube, "Warung Atap", warungRoot, new Vector3(14f, 3.25f, 7f), new Vector3(11.2f, 0.3f, 8.5f), warungRoof, false);
+            // Dinding Luar & Sekat Ruangan (Cutaway tinggi 2.3m agar kamera atas tetap melihat isi ruangan)
+            float wh = 2.3f;
+            float wy = wh * 0.5f;
+            // Dinding Bawah (Z = 0)
+            Prim(PrimitiveType.Cube, "Dinding Selatan", warungRoot, new Vector3(14f, wy, 0f), new Vector3(18.2f, wh, 0.25f), warungWall, true);
+            // Dinding Kiri (X = 5, terbuka di Halaman Z 13..17.5)
+            Prim(PrimitiveType.Cube, "Dinding Barat", warungRoot, new Vector3(5f, wy, 6.5f), new Vector3(0.25f, wh, 13f), warungWall, true);
+            // Dinding Kanan (X = 23, pintu samping warung di Z 13.5..16)
+            Prim(PrimitiveType.Cube, "Dinding Timur Bawah", warungRoot, new Vector3(23f, wy, 6.75f), new Vector3(0.25f, wh, 13.5f), warungWall, true);
+            Prim(PrimitiveType.Cube, "Dinding Timur Atas", warungRoot, new Vector3(23f, wy, 16.75f), new Vector3(0.25f, wh, 1.5f), warungWall, true);
+            // Dinding Atas (Z = 17.5, terbuka di Halaman X 5..9 & Pintu Warung X 15.5..19.5)
+            Prim(PrimitiveType.Cube, "Dinding Utara Halaman", warungRoot, new Vector3(10.5f, wy, 17.5f), new Vector3(3f, wh, 0.25f), warungWall, true);
+            Prim(PrimitiveType.Cube, "Dinding Utara Warung Kiri", warungRoot, new Vector3(13.75f, wy, 17.5f), new Vector3(3.5f, wh, 0.25f), warungWall, true);
+            Prim(PrimitiveType.Cube, "Dinding Utara Warung Kanan", warungRoot, new Vector3(21.25f, wy, 17.5f), new Vector3(3.5f, wh, 0.25f), warungWall, true);
 
-            // Area pelayanan: kasir (hanya ringkasan; pembayaran terjadi di meja pelanggan)
-            var counter = Prim(PrimitiveType.Cube, "Warung Kasir", warungRoot, new Vector3(14f, 0.6f, 6.8f), new Vector3(6f, 1.1f, 0.8f), wood, true);
-            var counterInt = counter.AddComponent<WarungInteractable>();
-            counterInt.mode = WarungInteractable.Mode.Counter;
-            counterInt.interactRange = 3.5f;
+            // Sekat X = 12 (Pemisah Halaman/Ruang Tengah dan Ruang Warung, ada 2 pintu lebar)
+            Prim(PrimitiveType.Cube, "Sekat Tengah Atas", warungRoot, new Vector3(12f, wy, 16.5f), new Vector3(0.22f, wh, 2f), warungWall, true);
+            Prim(PrimitiveType.Cube, "Sekat Tengah Tengah", warungRoot, new Vector3(12f, wy, 10.75f), new Vector3(0.22f, wh, 4.5f), warungWall, true);
 
-            var signPost = Prim(PrimitiveType.Cube, "Papan Warung", warungRoot, new Vector3(10.2f, 0.8f, 6.8f), new Vector3(0.8f, 1.4f, 0.2f), sign, true);
+            // Sekat Halaman & Ruang Tengah (Z = 11.5, X 5..8.8)
+            Prim(PrimitiveType.Cube, "Sekat Bawah Halaman", warungRoot, new Vector3(6.9f, wy, 11.5f), new Vector3(3.8f, wh, 0.22f), warungWall, true);
+
+            // Sekat Bawah Ruang Warung (Z = 5.5, X 14.5..23, pintu ke Dapur/Lorong di X 12..14.5)
+            Prim(PrimitiveType.Cube, "Sekat Warung Selatan", warungRoot, new Vector3(18.75f, wy, 5.5f), new Vector3(8.5f, wh, 0.22f), warungWall, true);
+
+            // 2. RUANG WARUNG (Kanan Atas & Tengah: X 12..23, Z 5.5..17.5)
+            AddLabel(warungRoot, new Vector3(17.5f, 3.1f, 17.5f), "2. RUANG WARUNG", new Color(1f, 0.9f, 0.4f), 1.4f);
+
+            // 6. Meja dan Etalase Makanan (Bentuk L di tengah-bawah Warung)
+            var etalaseV = Prim(PrimitiveType.Cube, "6. Etalase Makanan (Vertikal)", warungRoot, new Vector3(17.0f, 0.55f, 8.8f), new Vector3(0.8f, 1.1f, 3.0f), wood, true);
+            Prim(PrimitiveType.Cube, "Kaca Etalase V", warungRoot, new Vector3(17.0f, 1.3f, 8.8f), new Vector3(0.7f, 0.45f, 2.8f), glassMat, false);
+            var etalaseIntV = etalaseV.AddComponent<WarungInteractable>();
+            etalaseIntV.mode = WarungInteractable.Mode.Counter;
+            etalaseIntV.interactRange = 3.2f;
+
+            var etalaseH = Prim(PrimitiveType.Cube, "6. Meja Etalase Makanan (Horizontal)", warungRoot, new Vector3(15.6f, 0.55f, 10.0f), new Vector3(2.4f, 1.1f, 0.8f), wood, true);
+            Prim(PrimitiveType.Cube, "Kaca Etalase H", warungRoot, new Vector3(15.6f, 1.3f, 10.0f), new Vector3(2.2f, 0.45f, 0.7f), glassMat, false);
+            var etalaseIntH = etalaseH.AddComponent<WarungInteractable>();
+            etalaseIntH.mode = WarungInteractable.Mode.Counter;
+            etalaseIntH.interactRange = 3.2f;
+            AddLabel(warungRoot, new Vector3(16.2f, 2.0f, 10.0f), "6. Meja & Etalase Makanan", Color.white, 0.55f);
+
+            var signPost = Prim(PrimitiveType.Cube, "Papan Warung", warungRoot, new Vector3(13.6f, 0.8f, 10.0f), new Vector3(0.8f, 1.4f, 0.25f), sign, true);
             var signInt = signPost.AddComponent<WarungInteractable>();
             signInt.mode = WarungInteractable.Mode.Sign;
-            signInt.interactRange = 2.2f;
+            signInt.interactRange = 2.4f;
+            AddLabel(warungRoot, new Vector3(13.6f, 2.0f, 10.0f), "Buka/Tutup Warung", Color.white, 0.55f);
 
-            // Area dapur / persiapan makanan
-            var kompor = Prim(PrimitiveType.Cube, "Dapur Kompor", warungRoot, new Vector3(10.5f, 0.55f, 9.5f), new Vector3(1.6f, 1f, 1.2f), stove, true);
-            var kitchen = kompor.AddComponent<KitchenStation>();
-            kitchen.interactRange = 2.4f;
-            Prim(PrimitiveType.Cube, "Meja Persiapan", warungRoot, new Vector3(12.8f, 0.5f, 9.8f), new Vector3(1.8f, 0.9f, 0.8f), wood, true);
-
-            // Area penyimpanan: gudang dan kulkas
-            var gudang = Prim(PrimitiveType.Cube, "Gudang Warung", warungRoot, new Vector3(17.8f, 0.9f, 9.5f), new Vector3(1.6f, 1.8f, 1.6f), wood, true);
-            var gudangInt = gudang.AddComponent<StorageInteractable>();
-            gudangInt.kind = StorageKind.Gudang;
-            gudangInt.interactRange = 2.4f;
-
-            var kulkas = Prim(PrimitiveType.Cube, "Kulkas", warungRoot, new Vector3(15.5f, 1.1f, 9.8f), new Vector3(1f, 2.2f, 0.9f), white, true);
-            var kulkasInt = kulkas.AddComponent<StorageInteractable>();
-            kulkasInt.kind = StorageKind.Kulkas;
-            kulkasInt.interactRange = 2.4f;
-
-            AddLabel(warungRoot, new Vector3(14f, 4.6f, 7f), "WARUNG", new Color(1f, 0.9f, 0.4f), 1.6f);
-            AddLabel(warungRoot, new Vector3(10.2f, 2.1f, 6.8f), "Buka/Tutup", Color.white, 0.7f);
-            AddLabel(warungRoot, new Vector3(14f, 1.8f, 6.8f), "Kasir / Area Pelayanan", Color.white, 0.6f);
-            AddLabel(warungRoot, new Vector3(10.5f, 1.9f, 9.5f), "Dapur (Area Persiapan)", Color.white, 0.6f);
-            AddLabel(warungRoot, new Vector3(12.8f, 1.6f, 9.8f), "Meja Persiapan", Color.white, 0.5f);
-            AddLabel(warungRoot, new Vector3(17.8f, 2.4f, 9.5f), "Gudang Bahan", Color.white, 0.7f);
-            AddLabel(warungRoot, new Vector3(15.5f, 2.5f, 9.8f), "Kulkas", Color.white, 0.7f);
-
-            // Area pelanggan: tiga meja (Cylinder) dengan kursi (Cube) sebagai titik duduk
-            var tablesRoot = new GameObject("Area Pelanggan").transform;
+            // 5. Meja dan Bangku Warung (6 set meja + bangku sesuai tata letak denah)
+            var tablesRoot = new GameObject("5. Meja dan Bangku Warung").transform;
             tablesRoot.SetParent(warungRoot, false);
-            float[] tableX = { 10.5f, 14f, 17.5f };
-            for (int i = 0; i < tableX.Length; i++)
+            Vector3[] tablePositions = {
+                new Vector3(14.2f, 0.45f, 15.6f),
+                new Vector3(20.0f, 0.45f, 15.6f),
+                new Vector3(14.2f, 0.45f, 12.8f),
+                new Vector3(20.0f, 0.45f, 12.6f),
+                new Vector3(20.0f, 0.45f, 9.6f),
+                new Vector3(19.8f, 0.45f, 7.3f)
+            };
+            bool[] tableHorizontal = { false, false, true, false, false, true };
+            for (int i = 0; i < tablePositions.Length; i++)
             {
-                var table = Prim(PrimitiveType.Cylinder, "Meja " + (i + 1), tablesRoot, new Vector3(tableX[i], 0.45f, 3.8f), new Vector3(1.5f, 0.4f, 1.5f), wood, true);
+                Vector3 tp = tablePositions[i];
+                bool horiz = tableHorizontal[i];
+                Vector3 tSize = horiz ? new Vector3(1.8f, 0.75f, 0.85f) : new Vector3(0.85f, 0.75f, 1.8f);
+                var table = Prim(PrimitiveType.Cube, "5. Meja Warung " + (i + 1), tablesRoot, tp, tSize, wood, true);
+
+                // Bangku di kedua sisi meja
+                if (horiz)
+                {
+                    Prim(PrimitiveType.Cube, "Bangku " + (i + 1) + "A", tablesRoot, tp + new Vector3(0f, -0.2f, 0.75f), new Vector3(1.6f, 0.4f, 0.35f), chair, false);
+                    Prim(PrimitiveType.Cube, "Bangku " + (i + 1) + "B", tablesRoot, tp + new Vector3(0f, -0.2f, -0.75f), new Vector3(1.6f, 0.4f, 0.35f), chair, false);
+                }
+                else
+                {
+                    Prim(PrimitiveType.Cube, "Bangku " + (i + 1) + "A", tablesRoot, tp + new Vector3(-0.75f, -0.2f, 0f), new Vector3(0.35f, 0.4f, 1.6f), chair, false);
+                    Prim(PrimitiveType.Cube, "Bangku " + (i + 1) + "B", tablesRoot, tp + new Vector3(0.75f, -0.2f, 0f), new Vector3(0.35f, 0.4f, 1.6f), chair, false);
+                }
+
                 var seat = new GameObject("Titik Duduk " + (i + 1)).transform;
                 seat.SetParent(tablesRoot, false);
-                seat.position = new Vector3(tableX[i], 0f, 2.5f);
-                Prim(PrimitiveType.Cube, "Kursi " + (i + 1), tablesRoot, new Vector3(tableX[i], 0.25f, 2.7f), new Vector3(0.7f, 0.5f, 0.5f), chair, false);
+                seat.position = horiz ? new Vector3(tp.x, 0f, tp.z - 0.8f) : new Vector3(tp.x - 0.8f, 0f, tp.z);
 
                 var ct = table.AddComponent<CustomerTable>();
                 ct.tableNumber = i + 1;
                 ct.seatPoint = seat;
                 ct.interactRange = 2.4f;
-                AddLabel(tablesRoot, new Vector3(tableX[i], 1.4f, 3.8f), "Meja " + (i + 1), Color.white, 0.6f);
+                AddLabel(tablesRoot, new Vector3(tp.x, 1.35f, tp.z), "Meja " + (i + 1), Color.white, 0.48f);
             }
+
+            // 7. Kipas Angin (3 titik sesuai lingkaran pada denah)
+            Vector3[] fanPositions = {
+                new Vector3(12.25f, 0f, 14.3f),
+                new Vector3(22.55f, 0f, 12.6f),
+                new Vector3(17.1f, 0f, 6.2f)
+            };
+            for (int i = 0; i < fanPositions.Length; i++)
+            {
+                var fp = fanPositions[i];
+                var fanBase = Prim(PrimitiveType.Cylinder, "7. Kipas Angin " + (i + 1), warungRoot, fp + new Vector3(0f, 0.7f, 0f), new Vector3(0.45f, 0.7f, 0.45f), metal, true);
+                var blades = Prim(PrimitiveType.Cube, "Baling Kipas " + (i + 1), fanBase.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.75f, 0.12f, 0.12f), fanMat, false);
+                var fanInt = fanBase.AddComponent<WarungPropInteractable>();
+                fanInt.kind = WarungPropKind.KipasAngin;
+                fanInt.fanBlades = blades.transform;
+                fanInt.interactRange = 2.2f;
+                AddLabel(warungRoot, fp + new Vector3(0f, 1.85f, 0f), "7. Kipas", Color.cyan, 0.45f);
+            }
+
+            // 10. Lemari Makanan (Alat-alat makan taruh di sini) - Kanan Bawah Warung
+            var lemariMakanan = Prim(PrimitiveType.Cube, "10. Lemari Makanan", warungRoot, new Vector3(19.8f, 0.9f, 6.0f), new Vector3(2.0f, 1.8f, 0.8f), wood, true);
+            var lemariMakananInt = lemariMakanan.AddComponent<StorageInteractable>();
+            lemariMakananInt.kind = StorageKind.Gudang;
+            lemariMakananInt.interactRange = 2.4f;
+            AddLabel(warungRoot, new Vector3(19.8f, 2.2f, 6.0f), "10. Lemari Makanan", Color.white, 0.55f);
+
+            // 9. Kulkas - Dinding Kanan Warung di bawah Lemari Makanan
+            var kulkas = Prim(PrimitiveType.Cube, "9. Kulkas", warungRoot, new Vector3(22.2f, 1.05f, 6.2f), new Vector3(0.95f, 2.1f, 0.95f), white, true);
+            var kulkasInt = kulkas.AddComponent<StorageInteractable>();
+            kulkasInt.kind = StorageKind.Kulkas;
+            kulkasInt.interactRange = 2.4f;
+            AddLabel(warungRoot, new Vector3(22.2f, 2.45f, 6.2f), "9. Kulkas", Color.white, 0.55f);
+
+            // 8. Dapur (Kanan Bawah Komplek: X 20.5..23, Z 0..5.5)
+            var kompor = Prim(PrimitiveType.Cube, "8. Dapur Kompor", warungRoot, new Vector3(22.2f, 0.55f, 2.0f), new Vector3(1.1f, 1.0f, 2.2f), stove, true);
+            var kitchen = kompor.AddComponent<KitchenStation>();
+            kitchen.interactRange = 2.6f;
+            var mejaDapur = Prim(PrimitiveType.Cube, "8. Meja Persiapan Dapur", warungRoot, new Vector3(22.2f, 0.5f, 4.0f), new Vector3(1.0f, 0.9f, 1.4f), wood, true);
+            var mejaDapurInt = mejaDapur.AddComponent<SimpleInteractable>();
+            mejaDapurInt.promptText = "Periksa Meja Dapur";
+            mejaDapurInt.message = "Meja persiapan bumbu dan bahan masakan di area dapur.";
+            AddLabel(warungRoot, new Vector3(22.0f, 1.9f, 2.5f), "8. Dapur", new Color(1f, 0.8f, 0.5f), 0.65f);
+
+            // 3 & 4 di Kiri Tengah (di bawah Halaman)
+            // 3. Kamar Tidur 1 (X 5..8.5, Z 7.5..11.5)
+            Prim(PrimitiveType.Cube, "Sekat Kanan Kamar 1", warungRoot, new Vector3(8.5f, wy, 8.5f), new Vector3(0.22f, wh, 2.0f), warungWall, true);
+            Prim(PrimitiveType.Cube, "Sekat Bawah Kamar 1", warungRoot, new Vector3(6.75f, wy, 7.5f), new Vector3(3.5f, wh, 0.22f), warungWall, true);
+            var kasur1 = Prim(PrimitiveType.Cube, "3. Kamar Tidur 1 (Kasur)", warungRoot, new Vector3(6.2f, 0.35f, 9.5f), new Vector3(1.5f, 0.6f, 2.2f), bedMat, true);
+            var rest1 = kasur1.AddComponent<RestSpot>();
+            rest1.promptText = "Tidur di Kamar 1 (sampai besok)";
+            rest1.interactRange = 2.4f;
+            AddLabel(warungRoot, new Vector3(6.3f, 1.4f, 9.5f), "3. Kamar Tidur 1", Color.white, 0.52f);
+
+            // 4. Toilet 1 (X 5..8.5, Z 5.5..7.5)
+            Prim(PrimitiveType.Cube, "Sekat Bawah Toilet 1", warungRoot, new Vector3(6.75f, wy, 5.5f), new Vector3(3.5f, wh, 0.22f), warungWall, true);
+            var toilet1 = Prim(PrimitiveType.Cube, "4. Toilet 1", warungRoot, new Vector3(6.0f, 0.4f, 6.5f), new Vector3(0.8f, 0.7f, 0.8f), white, true);
+            var toilet1Int = toilet1.AddComponent<WarungPropInteractable>();
+            toilet1Int.kind = WarungPropKind.Toilet;
+            toilet1Int.interactRange = 2.2f;
+            AddLabel(warungRoot, new Vector3(6.3f, 1.4f, 6.5f), "4. Toilet", Color.white, 0.5f);
+
+            // Ruang Tengah / Santai (antara Kamar 1 & Warung: X 8.5..12, Z 5.5..11.5)
+            var mejaSantai = Prim(PrimitiveType.Cube, "Meja Ruang Santai", warungRoot, new Vector3(10.2f, 0.4f, 8.5f), new Vector3(1.2f, 0.7f, 1.2f), wood, true);
+            var mejaSantaiInt = mejaSantai.AddComponent<SimpleInteractable>();
+            mejaSantaiInt.promptText = "Periksa Ruang Santai";
+            mejaSantaiInt.message = "Ruang duduk tengah untuk beristirahat sejenak sebelum melayani pelanggan.";
+
+            // Bagian Bawah Denah (Kiri ke Kanan: Living Room, Kamar Tidur 2, Kamar Tidur 3, Toilet 2)
+            // 14. Dispenser (di bawah Toilet 1)
+            var dispenser = Prim(PrimitiveType.Cube, "14. Dispenser", warungRoot, new Vector3(5.65f, 0.65f, 4.85f), new Vector3(0.6f, 1.25f, 0.6f), white, true);
+            var dispenserInt = dispenser.AddComponent<WarungPropInteractable>();
+            dispenserInt.kind = WarungPropKind.Dispenser;
+            dispenserInt.interactRange = 2.2f;
+            AddLabel(warungRoot, new Vector3(5.65f, 1.65f, 4.85f), "14. Dispenser", Color.cyan, 0.48f);
+
+            // 13. Lemari Piagam (Dinding Kiri Bawah)
+            var lemariPiagam = Prim(PrimitiveType.Cube, "13. Lemari Piagam", warungRoot, new Vector3(5.55f, 1.0f, 2.6f), new Vector3(0.65f, 1.9f, 1.8f), wood, true);
+            var piagamInt = lemariPiagam.AddComponent<SimpleInteractable>();
+            piagamInt.promptText = "Lihat Lemari Piagam";
+            piagamInt.message = "Lemari piagam dan penghargaan kebersihan warung keluarga selama bertahun-tahun.";
+            AddLabel(warungRoot, new Vector3(5.55f, 2.25f, 2.6f), "13. Lemari Piagam", new Color(1f, 0.85f, 0.4f), 0.48f);
+
+            // 12. Meja TV (Dinding Bawah)
+            var mejaTV = Prim(PrimitiveType.Cube, "12. Meja TV", warungRoot, new Vector3(8.2f, 0.42f, 0.7f), new Vector3(1.5f, 0.75f, 0.7f), wood, true);
+            var tvScreen = Prim(PrimitiveType.Cube, "Layar TV", mejaTV.transform, new Vector3(0f, 0.75f, 0f), new Vector3(1.1f, 0.65f, 0.12f), tvScreenMat, false);
+            var tvInt = mejaTV.AddComponent<WarungPropInteractable>();
+            tvInt.kind = WarungPropKind.MejaTV;
+            tvInt.tvScreenRenderer = tvScreen.GetComponent<Renderer>();
+            tvInt.interactRange = 2.3f;
+            AddLabel(warungRoot, new Vector3(8.2f, 1.7f, 0.7f), "12. Meja TV", Color.white, 0.48f);
+
+            // 11. Meja Kecil (Speaker & Foto-foto, mengapit Meja TV)
+            var mejaKecilKiri = Prim(PrimitiveType.Cube, "11. Meja Kecil (Speaker & Foto) Kiri", warungRoot, new Vector3(6.6f, 0.38f, 0.7f), new Vector3(0.8f, 0.7f, 0.7f), wood, true);
+            Prim(PrimitiveType.Cube, "Speaker Kiri", mejaKecilKiri.transform, new Vector3(0f, 0.55f, 0f), new Vector3(0.35f, 0.4f, 0.35f), stove, false);
+            var mkKiriInt = mejaKecilKiri.AddComponent<WarungPropInteractable>();
+            mkKiriInt.kind = WarungPropKind.SpeakerFoto;
+            mkKiriInt.interactRange = 2.2f;
+
+            var mejaKecilKanan = Prim(PrimitiveType.Cube, "11. Meja Kecil (Speaker & Foto) Kanan", warungRoot, new Vector3(9.8f, 0.38f, 0.7f), new Vector3(0.8f, 0.7f, 0.7f), wood, true);
+            Prim(PrimitiveType.Cube, "Bingkai Foto", mejaKecilKanan.transform, new Vector3(0f, 0.5f, 0f), new Vector3(0.35f, 0.35f, 0.1f), sign, false);
+            var mkKananInt = mejaKecilKanan.AddComponent<WarungPropInteractable>();
+            mkKananInt.kind = WarungPropKind.SpeakerFoto;
+            mkKananInt.interactRange = 2.2f;
+            AddLabel(warungRoot, new Vector3(9.8f, 1.35f, 0.7f), "11. Speaker & Foto", Color.white, 0.45f);
+
+            // 3. Kamar Tidur 2 (Bawah Tengah Kiri: X 11.5..14.75, Z 0..4.0)
+            Prim(PrimitiveType.Cube, "Sekat Kiri Kamar 2", warungRoot, new Vector3(11.5f, wy, 2.0f), new Vector3(0.22f, wh, 4.0f), warungWall, true);
+            Prim(PrimitiveType.Cube, "Sekat Atas Kamar 2", warungRoot, new Vector3(13.8f, wy, 4.0f), new Vector3(1.9f, wh, 0.22f), warungWall, true);
+            Prim(PrimitiveType.Cube, "Sekat Kanan Kamar 2", warungRoot, new Vector3(14.75f, wy, 2.0f), new Vector3(0.22f, wh, 4.0f), warungWall, true);
+            var kasur2 = Prim(PrimitiveType.Cube, "3. Kamar Tidur 2 (Kasur)", warungRoot, new Vector3(13.2f, 0.35f, 1.4f), new Vector3(1.8f, 0.6f, 1.6f), bedMat, true);
+            var rest2 = kasur2.AddComponent<RestSpot>();
+            rest2.promptText = "Tidur di Kamar 2 (sampai besok)";
+            rest2.interactRange = 2.4f;
+            AddLabel(warungRoot, new Vector3(13.2f, 1.4f, 1.4f), "3. Kamar Tidur 2", Color.white, 0.5f);
+
+            // 3. Kamar Tidur 3 (Bawah Tengah Kanan: X 14.75..18.0, Z 0..4.0)
+            Prim(PrimitiveType.Cube, "Sekat Atas Kamar 3", warungRoot, new Vector3(15.7f, wy, 4.0f), new Vector3(1.9f, wh, 0.22f), warungWall, true);
+            Prim(PrimitiveType.Cube, "Sekat Kanan Kamar 3", warungRoot, new Vector3(18.0f, wy, 2.0f), new Vector3(0.22f, wh, 4.0f), warungWall, true);
+            var kasur3 = Prim(PrimitiveType.Cube, "3. Kamar Tidur 3 (Kasur)", warungRoot, new Vector3(16.4f, 0.35f, 1.4f), new Vector3(1.8f, 0.6f, 1.6f), bedMat, true);
+            var rest3 = kasur3.AddComponent<RestSpot>();
+            rest3.promptText = "Tidur di Kamar 3 (sampai besok)";
+            rest3.interactRange = 2.4f;
+            AddLabel(warungRoot, new Vector3(16.4f, 1.4f, 1.4f), "3. Kamar Tidur 3", Color.white, 0.5f);
+
+            // 4. Toilet 2 (Bawah Kanan Tengah: X 18.0..20.2, Z 0..4.0, pintu menghadap kanan ke Dapur/Lorong)
+            Prim(PrimitiveType.Cube, "Sekat Atas Toilet 2", warungRoot, new Vector3(19.1f, wy, 4.0f), new Vector3(2.2f, wh, 0.22f), warungWall, true);
+            Prim(PrimitiveType.Cube, "Sekat Kanan Toilet 2", warungRoot, new Vector3(20.2f, wy, 1.1f), new Vector3(0.22f, wh, 2.2f), warungWall, true);
+            var toilet2 = Prim(PrimitiveType.Cube, "4. Toilet 2", warungRoot, new Vector3(18.9f, 0.4f, 1.2f), new Vector3(0.8f, 0.7f, 0.8f), white, true);
+            var toilet2Int = toilet2.AddComponent<WarungPropInteractable>();
+            toilet2Int.kind = WarungPropKind.Toilet;
+            toilet2Int.interactRange = 2.2f;
+            AddLabel(warungRoot, new Vector3(18.9f, 1.4f, 1.2f), "4. Toilet", Color.white, 0.5f);
 
             var spawnPoint = new GameObject("TitikMunculPelanggan").transform;
             spawnPoint.SetParent(warungRoot, false);
-            spawnPoint.position = new Vector3(22f, 0f, 3.8f);
+            spawnPoint.position = new Vector3(24.5f, 0f, 14.8f);
 
             // ---------- Pasar (belanja bahan, memakai sesi waktu) ----------
             var pasarRoot = new GameObject("Pasar").transform;
@@ -240,35 +412,66 @@ namespace Karhutla.EditorTools
             Prim(PrimitiveType.Cube, "Atap Pasar", pasarRoot, new Vector3(-34f, 3f, -4f), new Vector3(5f, 0.25f, 3.2f), warungRoof, false);
             AddLabel(pasarRoot, new Vector3(-34f, 3.9f, -4f), "PASAR", new Color(1f, 0.9f, 0.4f), 1.2f);
 
-            // ---------- Pohon (Cylinder + Sphere) ----------
+            // ---------- Pohon (Cylinder + Sphere) — bebas tabrakan dengan bangunan & antar pohon ----------
             var forest = new GameObject("Hutan").transform;
             var rng = new System.Random(1234);
-            int placed = 0;
-            while (placed < 160)
+            var blockedZones = new System.Collections.Generic.List<Rect>
             {
-                // Hutan utara: arah datangnya api (diperluas hingga z = 95f agar kobaran api membakar pohon di dalam daratan)
-                CreateTree(forest, placed, new Vector3(Rnd(rng, -65f, 65f), 0f, Rnd(rng, 18f, 95f)), trunk, crown, Rnd(rng, 0.8f, 1.3f));
+                // Komplek Warung & Rumah Pemain (X: 5..23, Z: 0..17.5) + margin 4.5m
+                RectFromCenter(14f, 8.75f, 18f, 17.5f, 4.5f),
+                // Rumah & Fasilitas Desa + margin 4.5m
+                RectFromCenter(-16f, 16f, 7f, 6f, 4.5f),       // Rumah Pak RT
+                RectFromCenter(-32f, 14f, 7f, 6f, 4.5f),       // Rumah Warga
+                RectFromCenter(8f, -20f, 7f, 5.5f, 4.5f),      // Gudang Desa
+                RectFromCenter(-4f, -14f, 3.5f, 2.4f, 4f),     // Bale-bale
+                RectFromCenter(-34f, -4f, 5f, 3.2f, 4.5f),     // Pasar
+                RectFromCenter(0f, 28f, 11f, 8f, 5f),          // Balai Desa
+                RectFromCenter(-26f, 26f, 8f, 6.5f, 4.5f),     // Puskesmas Pembantu
+                RectFromCenter(28f, -14f, 8f, 6f, 4.5f),       // Bengkel Kang Dedi
+                RectFromCenter(-24f, -16f, 8f, 6f, 4.5f),      // Toko Bu Linda
+                RectFromCenter(26f, 28f, 8f, 6f, 4.5f),        // Posko Relawan Pemadam
+                RectFromCenter(-44f, -16f, 7f, 5.5f, 4.5f),    // Pondok Ladang Gambut
+                RectFromCenter(38f, 10f, 7f, 5f, 4.5f),        // Dermaga Kanal Rawa
+                RectFromCenter(-36f, 38f, 7f, 5.5f, 4.5f),     // Pondok Adat Gambut
+                RectFromCenter(-14f, 4f, 5f, 4f, 4.5f)         // Pojok Baca Siti
+            };
+            var placedTrees = new System.Collections.Generic.List<Vector2>();
+
+            int placed = 0;
+            int attempts = 0;
+            while (placed < 160 && attempts < 2000)
+            {
+                attempts++;
+                float x = Rnd(rng, -65f, 65f);
+                float z = Rnd(rng, 18f, 95f);
+                if (!IsTreeSpotClear(x, z, blockedZones, placedTrees, 3.2f)) continue;
+                placedTrees.Add(new Vector2(x, z));
+                CreateTree(forest, placed, new Vector3(x, 0f, z), trunk, crown, Rnd(rng, 0.8f, 1.3f));
                 placed++;
             }
             int extra = 0;
-            while (extra < 35)
+            attempts = 0;
+            while (extra < 35 && attempts < 1000)
             {
+                attempts++;
                 float x = Rnd(rng, -56f, 56f);
-                float z = Rnd(rng, -56f, 56f);
-                bool inVillage = x > -24f && x < 32f && z > -18f && z < 16f;
-                if (inVillage || z >= 16f) continue;
+                float z = Rnd(rng, -56f, 16f);
+                bool inVillageCenter = x > -22f && x < 28f && z > -18f && z < 18f;
+                if (inVillageCenter) continue;
+                if (!IsTreeSpotClear(x, z, blockedZones, placedTrees, 3.2f)) continue;
+                placedTrees.Add(new Vector2(x, z));
                 CreateTree(forest, placed + extra, new Vector3(x, 0f, z), trunk, crown, Rnd(rng, 0.8f, 1.3f));
                 extra++;
             }
 
             // ---------- Item di dunia (Ditata rapi di atas rak/meja/lokasi logistik logis) ----------
             var pickups = new GameObject("Item").transform;
-            // Di Warung & Dapur
-            CreatePickup(pickups, ItemDatabase.Nasi, new Vector3(12.8f, 1.0f, 9.8f));
-            CreatePickup(pickups, ItemDatabase.Air, new Vector3(15.5f, 0.6f, 8.8f));
-            CreatePickup(pickups, ItemDatabase.Beras, new Vector3(17.8f, 1.2f, 9.5f));
-            CreatePickup(pickups, ItemDatabase.Kopi, new Vector3(14.5f, 1.1f, 6.8f));
-            CreatePickup(pickups, ItemDatabase.BubukKopi, new Vector3(11.5f, 1.0f, 9.5f));
+            // Di Warung & Dapur (sesuai koordinat denah baru)
+            CreatePickup(pickups, ItemDatabase.Nasi, new Vector3(15.6f, 1.25f, 10.0f));
+            CreatePickup(pickups, ItemDatabase.Air, new Vector3(17.0f, 1.25f, 8.8f));
+            CreatePickup(pickups, ItemDatabase.Beras, new Vector3(19.8f, 1.95f, 6.0f));
+            CreatePickup(pickups, ItemDatabase.Kopi, new Vector3(14.2f, 0.95f, 12.8f));
+            CreatePickup(pickups, ItemDatabase.BubukKopi, new Vector3(22.2f, 1.1f, 4.0f));
 
             // Di Lapak Pasar Desa
             CreatePickup(pickups, ItemDatabase.Sayur, new Vector3(-31.2f, 1.25f, -2f));
@@ -347,7 +550,7 @@ namespace Karhutla.EditorTools
             var player = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             player.name = "Player";
             player.tag = "Player";
-            player.transform.position = new Vector3(14f, 1f, 0f);
+            player.transform.position = new Vector3(8.5f, 1f, 14.5f);
             player.GetComponent<Renderer>().sharedMaterial = playerMat;
             Object.DestroyImmediate(player.GetComponent<CapsuleCollider>());
             var cc = player.AddComponent<CharacterController>();
@@ -476,13 +679,13 @@ namespace Karhutla.EditorTools
             var warung = Child(systems, "WarungSystem").AddComponent<WarungSystem>();
             warung.spawnPoint = spawnPoint;
             warung.customerMaterial = customerMat;
-            warung.orderPatience = 38f;
-            warung.foodPatience = 65f;
-            warung.sessionDurationSeconds = 160f;
-            warung.baseSpawnInterval = 14f;
+            warung.orderPatience = 40f;
+            warung.foodPatience = 70f;
+            warung.sessionDurationSeconds = 120f;
+            warung.baseSpawnInterval = 12f;
             warung.eatSeconds = 5f;
             warung.worstServedSatisfaction = 45f;
-            warung.demandInfluence = 0.25f;
+            warung.demandInfluence = 0.35f;
             Child(systems, "WarungStorage (Gudang + Kulkas)").AddComponent<WarungStorage>();
             Child(systems, "FoodExpirySystem").AddComponent<FoodExpirySystem>();
             Child(systems, "DayReportSystem").AddComponent<DayReportSystem>();
@@ -537,6 +740,28 @@ namespace Karhutla.EditorTools
         }
 
         // ================= Helper =================
+
+        private static Rect RectFromCenter(float cx, float cz, float w, float d, float margin)
+        {
+            float totalW = w + margin * 2f;
+            float totalD = d + margin * 2f;
+            return new Rect(cx - totalW * 0.5f, cz - totalD * 0.5f, totalW, totalD);
+        }
+
+        private static bool IsTreeSpotClear(float x, float z, System.Collections.Generic.List<Rect> blocked, System.Collections.Generic.List<Vector2> trees, float minSpacing)
+        {
+            var pt = new Vector2(x, z);
+            for (int i = 0; i < blocked.Count; i++)
+            {
+                if (blocked[i].Contains(pt)) return false;
+            }
+            float minSq = minSpacing * minSpacing;
+            for (int i = 0; i < trees.Count; i++)
+            {
+                if ((trees[i] - pt).sqrMagnitude < minSq) return false;
+            }
+            return true;
+        }
 
         private static float Rnd(System.Random rng, float min, float max)
         {

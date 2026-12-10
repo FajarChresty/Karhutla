@@ -174,8 +174,8 @@ namespace Karhutla
                 thirst: 45f, weight: 0.5f, category: ItemCategory.Minuman, perish: Perishability.Tidak, barterValue: 2f, orderable: true, scarcity: 1f, disasterDemand: 0.6f),
             new ItemDefinition(AirTercemar, "Air Tercemar Abu", "Air sumur tercemar jelaga dan abu gambut. Harus disaring/direbus di dapur warung sebelum diminum.", 1000, new Color(0.25f, 0.22f, 0.18f),
                 thirst: 5f, fatigue: 15f, health: -15f, weight: 0.5f, category: ItemCategory.Minuman, perish: Perishability.Tidak, barterValue: 0.2f, orderable: false, scarcity: 1f, disasterDemand: 0f),
-            new ItemDefinition(Masker, "Masker", "Menyaring asap beberapa jam.", 7000, new Color(0.9f, 0.9f, 0.95f),
-                maskMinutes: 180, weight: 0.05f, category: ItemCategory.Perlengkapan, perish: Perishability.Tidak, barterValue: 4f, orderable: true, scarcity: 1.2f, disasterDemand: 1f),
+            new ItemDefinition(Masker, "Masker", "Menyaring asap satu sesi penuh (8 jam).", 7000, new Color(0.9f, 0.9f, 0.95f),
+                maskMinutes: 480, weight: 0.05f, category: ItemCategory.Perlengkapan, perish: Perishability.Tidak, barterValue: 4f, orderable: true, scarcity: 1.2f, disasterDemand: 1f),
 
             // === 4. BAHAN BAKU MASAKAN (SEMBAKO DI PASAR - Dikalibrasi) ===
             new ItemDefinition(Beras, "Beras", "Bahan pokok nasi bungkus & nasi goreng.", 6000, new Color(0.96f, 0.95f, 0.88f),

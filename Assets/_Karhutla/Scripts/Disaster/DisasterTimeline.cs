@@ -47,6 +47,7 @@ namespace Karhutla
         public System.Collections.Generic.List<int> extraKeyDays = new System.Collections.Generic.List<int>();
 
         public StoryPhase CurrentPhase { get; private set; }
+        private readonly System.Collections.Generic.HashSet<StoryPhase> autoSkippedPhases = new System.Collections.Generic.HashSet<StoryPhase>();
 
         /// <summary>
         /// Hari penting pertama setelah 'day' (event cerita/bencana). Time skip berhenti paling jauh di hari ini.
@@ -123,6 +124,11 @@ namespace Karhutla
         {
             var time = TimeManager.Instance;
             if (time != null) CurrentPhase = PhaseForDay(time.Day);
+            autoSkippedPhases.Clear();
+            foreach (StoryPhase p in Enum.GetValues(typeof(StoryPhase)))
+            {
+                if (p <= CurrentPhase) autoSkippedPhases.Add(p);
+            }
         }
 
         public StoryPhase PhaseForDay(int day)
@@ -162,36 +168,63 @@ namespace Karhutla
             {
                 case StoryPhase.TandaAwal:
                     Notifier.Show("Hari ke-" + day + " (Bulan 1): tanda awal masalah lingkungan mulai terlihat di sekitar desa.");
+                    TryAutoPlotSkip(newPhase, "skip_tanda_awal");
                     break;
                 case StoryPhase.InsidenKorupsi:
                     if (ScriptedStorylineEventManager.Instance != null)
                     {
-                        ScriptedStorylineEventManager.Instance.TriggerCorruptionIncidentEvent();
+                        if (!ScriptedStorylineEventManager.Instance.Day40Played)
+                        {
+                            ScriptedStorylineEventManager.Instance.TriggerCorruptionIncidentEvent();
+                        }
                     }
                     else
                     {
                         Notifier.Show("Hari ke-" + day + " (Bulan 2): sebuah insiden terkait korupsi perizinan lahan mulai memanas.");
+                        TryAutoPlotSkip(newPhase, "skip_insiden_korupsi");
                     }
                     break;
                 case StoryPhase.Ketegangan:
                     Notifier.Show("Hari ke-" + day + " (Bulan 2): ketegangan warga dan kecurigaan meningkat seiring kemarau parah.");
+                    TryAutoPlotSkip(newPhase, "skip_ketegangan");
                     break;
                 case StoryPhase.KebakaranMulai:
                     if (ScriptedStorylineEventManager.Instance != null)
                     {
-                        ScriptedStorylineEventManager.Instance.TriggerForestFireOutbreakEvent();
+                        if (!ScriptedStorylineEventManager.Instance.Day75Played)
+                        {
+                            ScriptedStorylineEventManager.Instance.TriggerForestFireOutbreakEvent();
+                        }
                     }
                     else
                     {
                         Notifier.Show("Hari ke-" + day + " (Bulan 3): KEBAKARAN HUTAN DIMULAI! Asap pekat dan api berkobar di utara.");
                     }
                     break;
+                case StoryPhase.FokusSurvival:
+                    Notifier.Show("Hari ke-" + day + " (Bulan 3): Desa memasuki fase bertahan hidup di tengah kabut asap.");
+                    TryAutoPlotSkip(newPhase, "skip_fokus_survival");
+                    break;
                 case StoryPhase.PuncakDarurat:
                     Notifier.Show("Hari ke-" + day + " (Bulan 4): DARURAT! Kebakaran hutan mencapai puncak darurat di sekitar desa!");
+                    TryAutoPlotSkip(newPhase, "skip_puncak_darurat");
                     break;
             }
 
             if (OnPhaseChanged != null) OnPhaseChanged(newPhase);
+        }
+
+        private void TryAutoPlotSkip(StoryPhase phase, string scenarioId)
+        {
+            if (autoSkippedPhases.Contains(phase)) return;
+            var skipMgr = PlotPointSkipManager.Instance;
+            var time = TimeManager.Instance;
+            if (skipMgr == null || !skipMgr.allowAutoPlotSkips || time == null || time.IsSkipping) return;
+
+            if (skipMgr.TriggerScenarioById(scenarioId))
+            {
+                autoSkippedPhases.Add(phase);
+            }
         }
     }
 }

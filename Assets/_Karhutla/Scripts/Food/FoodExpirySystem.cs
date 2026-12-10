@@ -16,13 +16,13 @@ namespace Karhutla
     {
         public static FoodExpirySystem Instance { get; private set; }
 
-        public const float DefaultIngredientShelfLife = 9f;
-        public const float DefaultCookedShelfLife = 3f;
+        public const float DefaultIngredientShelfLife = 12f;
+        public const float DefaultCookedShelfLife = 4f;
 
-        [Header("Masa simpan (dalam sesi/periode, NILAI SEMENTARA)")]
-        [Tooltip("Bahan mentah (beras, sayur, bubuk kopi). 9 sesi = 3 hari.")]
+        [Header("Masa simpan (dalam sesi/periode, Dikalibrasi)")]
+        [Tooltip("Bahan mentah (beras, sayur, bubuk kopi). 12 sesi = 4 hari suhu ruang (16 hari di kulkas).")]
         public float ingredientShelfLifeSections = DefaultIngredientShelfLife;
-        [Tooltip("Makanan/minuman yang sudah dimasak. 3 sesi = 1 hari.")]
+        [Tooltip("Makanan/minuman yang sudah dimasak. 4 sesi = >1 hari suhu ruang agar sisa pagi tidak langsung basi keesokan paginya.")]
         public float cookedShelfLifeSections = DefaultCookedShelfLife;
 
         [Header("Laju penuaan (NILAI SEMENTARA)")]
@@ -76,6 +76,12 @@ namespace Karhutla
         {
             var time = TimeManager.Instance;
             if (time == null) return;
+
+            if (PlotPointSkipManager.Instance != null && PlotPointSkipManager.Instance.IsPlotSkipping)
+            {
+                lastSectionIndex = SectionIndex(time);
+                return;
+            }
 
             int now = SectionIndex(time);
             int delta = now - lastSectionIndex;

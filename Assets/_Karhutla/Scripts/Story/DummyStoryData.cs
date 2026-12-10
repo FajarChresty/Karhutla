@@ -56,38 +56,38 @@ namespace Karhutla
         {
             new PlotPointScenario
             {
-                id = "skip_intro_to_early_signs",
-                title = "Beberapa Pekan di Desa Berlalu",
-                daysToSkip = 5,
-                transitionNarration = "Hari-hari awal di desa berjalan tenang. Kamu mulai mengenal ritme kehidupan warga desa dan mengelola warung dengan baik. Namun, hawa panas kemarau perlahan mulai terasa lebih menyengat dari biasanya."
+                id = "skip_tanda_awal",
+                title = "Kemarau Panjang Mulai Terasa",
+                daysToSkip = 12,
+                transitionNarration = "Hari-hari awal di desa berjalan dengan ritme warung yang stabil. Namun seiring pekan berganti, kemarau panjang mulai terasa lebih menyengat. Sumur warga menyusut dan hawa panas mengeringkan dedaunan di pinggir hutan."
             },
             new PlotPointScenario
             {
-                id = "skip_early_signs_investigation",
-                title = "Kemarau Semakin Terik & Kecurigaan Tumbuh",
-                daysToSkip = 7,
-                transitionNarration = "Seminggu berlalu tanpa setetes hujan. Sumber air warga mulai menyusut. Kabar burung tentang aktivitas pembukaan lahan mencurigakan di batas konsesi hutan mulai menjadi perbincangan hangat di warung kopi."
+                id = "skip_insiden_korupsi",
+                title = "Gema Skandal di Balai Desa",
+                daysToSkip = 4,
+                transitionNarration = "Kabar bocornya izin pembukaan lahan gambut menyebar cepat dari warung ke balai desa. Warga mulai berdiskusi serius menjaga tanah desa, sementara ketegangan dengan pihak mandor proyek kian terasa."
             },
             new PlotPointScenario
             {
-                id = "skip_corruption_investigation",
-                title = "Dokumen Terungkap & Ketegangan Memuncak",
-                daysToSkip = 8,
-                transitionNarration = "Hari-hari tegang berlalu di balai desa. Konflik agraria dan kejanggalan izin lahan memicu perdebatan sengit antar pemangku kepentingan. Sementara itu, angin kering berhembus kencang membawa aroma dedaunan kering yang siap tersulut."
+                id = "skip_ketegangan",
+                title = "Berminggu-minggu Kemarau & Kecurigaan",
+                daysToSkip = 22,
+                transitionNarration = "Tiga minggu berlalu tanpa setetes hujan. Tanah gambut mengering dan retak, angin kencang membawa bau debu kering, dan perselisihan soal lahan semakin memanas. Kini hanya tinggal hitungan hari sebelum bahaya besar datang."
             },
             new PlotPointScenario
             {
-                id = "skip_pre_fire_drought",
-                title = "Kering Kerontang Menjelang Bencana",
-                daysToSkip = 6,
-                transitionNarration = "Matahari memanggang tanah desa hingga retak. Daun-daun hutan berubah kuning kecokelatan. Udara terasa berat dan menyesakkan dada. Warga mulai waspada menjaga batas ladang mereka siang dan malam."
+                id = "skip_fokus_survival",
+                title = "Hari-Hari Pertama di Tengah Asap",
+                daysToSkip = 12,
+                transitionNarration = "Sejak api pertama menyala di utara, kehidupan desa berubah total. Warung resmi menjadi posko bertahan hidup. Bersama warga, kamu berjuang menjaga pasokan air bersih, makanan, dan sekat bakar di tengah kepungan asap."
             },
             new PlotPointScenario
             {
-                id = "skip_emergency_peak",
-                title = "Kabut Asap Mengurung Desa",
-                daysToSkip = 5,
-                transitionNarration = "Setelah berhari-hari berjuang melawan kepulan asap dari batas utara, kebakaran semakin tak terkendali. Mobil pemadam dan relawan bahu-membahu, sementara warga saling berbagi masker dan pasokan makanan."
+                id = "skip_puncak_darurat",
+                title = "Puncak Darurat Kabut Asap",
+                daysToSkip = 16,
+                transitionNarration = "Minggu-minggu paling berat telah terlewati, namun kobaran api dan kabut asap kini mencapai titik puncak. Hari-hari terakhir penentuan nasib desa menanti di depan mata."
             }
         };
 

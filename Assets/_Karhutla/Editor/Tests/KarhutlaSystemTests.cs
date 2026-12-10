@@ -523,5 +523,91 @@ namespace Karhutla.Tests
             Assert.IsFalse(npc.gameObject.activeSelf);
             Assert.AreEqual("Posko Pengungsian Luar Desa", sched.CurrentLocationName);
         }
+
+        private static void InvokeStart(Component comp)
+        {
+            comp.GetType().GetMethod("Start", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public)
+                ?.Invoke(comp, null);
+        }
+
+        [Test]
+        public void AutoPlotPointSkip_Progresses120DaysToActiveDayTarget_WithoutDebug()
+        {
+            var time = CreateComponent<TimeManager>();
+            var timeline = CreateComponent<DisasterTimeline>();
+            var skipMgr = CreateComponent<PlotPointSkipManager>();
+
+            // Pastikan ScriptedStorylineEventManager tidak menahan coroutine UI di EditMode
+            var story = Object.FindFirstObjectByType<ScriptedStorylineEventManager>();
+            if (story != null) Object.DestroyImmediate(story);
+
+            InvokeStart(timeline);
+            InvokeStart(skipMgr);
+
+            // Simulasikan pemain tidur/bermain normal hari demi hari hingga akhir kalender (120 hari)
+            int safety = 0;
+            while (!time.FinalDayEnded && safety < 150)
+            {
+                time.Spend(TimeCost.ToNextDay);
+                safety++;
+            }
+
+            Assert.IsTrue(time.FinalDayEnded, "Permainan harus berakhir di akhir kalender 120 hari.");
+            Assert.AreEqual(120, time.Day, "Hari kalender harus mencapai Hari ke-120.");
+            Assert.GreaterOrEqual(time.DaysPlayed, 50, "Hari gameplay aktif harus >= 50.");
+            Assert.LessOrEqual(time.DaysPlayed, 60, "Hari gameplay aktif harus <= 60.");
+            Assert.Greater(time.DaysSkipped, 50, "Plot Point Skip otomatis harus melewati > 50 hari.");
+        }
+
+        [Test]
+        public void PlotPointSkip_ProtectsSurvivalBankruptcyAndFoodExpiryDuringSkip()
+        {
+            var time = CreateComponent<TimeManager>();
+            var skipMgr = CreateComponent<PlotPointSkipManager>();
+            var survival = CreateComponent<SurvivalSystem>();
+            var inv = CreateComponent<Inventory>();
+            var expiry = CreateComponent<FoodExpirySystem>();
+            var bankruptcy = CreateComponent<BankruptcySystem>();
+
+            InvokeStart(skipMgr);
+            InvokeStart(survival);
+            InvokeStart(expiry);
+            InvokeStart(bankruptcy);
+
+            inv.SetMoney(0);
+            inv.Container.Clear();
+            inv.Add(ItemDatabase.Nasi, 1);
+            float initialHealth = survival.Health;
+            float initialHunger = survival.Hunger;
+
+            // Picu lompatan narasi 22 hari: survival, kebangkrutan, dan kedaluwarsa tidak boleh memicu penalti
+            bool triggered = skipMgr.TriggerScenarioById("skip_ketegangan");
+            Assert.IsTrue(triggered);
+            Assert.AreEqual(23, time.Day);
+            Assert.AreEqual(initialHealth, survival.Health, 0.01f, "Health tidak boleh berkurang selama Plot Point Skip.");
+            Assert.AreEqual(initialHunger, survival.Hunger, 0.01f, "Hunger tidak boleh naik selama Plot Point Skip.");
+            Assert.IsFalse(bankruptcy.IsInFinancialCrisis, "Kebangkrutan tidak boleh terpicu selama Plot Point Skip.");
+            Assert.AreEqual(1, inv.CountFresh(ItemDatabase.Nasi), "Makanan tidak boleh basi selama Plot Point Skip.");
+        }
+
+        [Test]
+        public void CalibratedBalancingValues_MatchExpectedTargets()
+        {
+            var warung = CreateComponent<WarungSystem>();
+            var bankruptcy = CreateComponent<BankruptcySystem>();
+            var survival = CreateComponent<SurvivalSystem>();
+            var expiry = CreateComponent<FoodExpirySystem>();
+            var rel = CreateComponent<RelationshipSystem>();
+
+            Assert.AreEqual(120f, warung.sessionDurationSeconds, 0.01f);
+            Assert.AreEqual(6500, bankruptcy.minimumCapitalThreshold);
+            Assert.AreEqual(0.25f, survival.maskFilterFactor, 0.001f);
+            Assert.AreEqual(0.18f, survival.smokeDamageMax, 0.001f);
+            Assert.AreEqual(480, ItemDatabase.Get(ItemDatabase.Masker).MaskMinutes);
+            Assert.AreEqual(12f, expiry.ingredientShelfLifeSections, 0.01f);
+            Assert.AreEqual(4f, expiry.cookedShelfLifeSections, 0.01f);
+            Assert.AreEqual(2.5f, rel.talkGain, 0.01f);
+            Assert.AreEqual(6, rel.neglectGraceDays);
+        }
     }
 }

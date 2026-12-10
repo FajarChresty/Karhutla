@@ -32,14 +32,14 @@ namespace Karhutla
         public Material customerMaterial;
 
         [Header("Sesi warung (Dikalibrasi agar pacing pas & adil)")]
-        public float sessionDurationSeconds = 160f;
-        public float baseSpawnInterval = 14f;
+        public float sessionDurationSeconds = 120f;
+        public float baseSpawnInterval = 12f;
         [Tooltip("Batas pelanggan per sesi. 0 = tanpa batas (dibatasi jumlah meja).")]
         public int maxCustomersPerSession = 0;
         [Tooltip("Kesabaran menunggu pesanan dicatat (dikalibrasi agar pemain punya waktu berjalan).")]
-        public float orderPatience = 38f;
+        public float orderPatience = 40f;
         [Tooltip("Kesabaran menunggu makanan diantar setelah dicatat (dikalibrasi dengan waktu masak).")]
-        public float foodPatience = 65f;
+        public float foodPatience = 70f;
         public float eatSeconds = 5f;
         [Tooltip("GDD 4.2: warung normalnya beroperasi pada Pagi. Matikan hanya untuk eksperimen/debug.")]
         public bool onlyOpenInMorning = true;
@@ -49,8 +49,8 @@ namespace Karhutla
         [Header("Kepuasan pelanggan (Dikalibrasi)")]
         [Tooltip("Skor kepuasan terendah untuk pelanggan yang tetap dilayani (dilayani di detik-detik terakhir kesabaran).")]
         [Range(0f, 100f)] public float worstServedSatisfaction = 45f;
-        [Tooltip("Seberapa besar kepuasan keseluruhan memengaruhi jumlah pelanggan (0.25 = kepuasan tinggi meningkatkan kedatangan).")]
-        [Range(0f, 1f)] public float demandInfluence = 0.25f;
+        [Tooltip("Seberapa besar kepuasan keseluruhan memengaruhi jumlah pelanggan (0.35 = kepuasan tinggi meningkatkan kedatangan).")]
+        [Range(0f, 1f)] public float demandInfluence = 0.35f;
 
         public bool IsOpen { get; private set; }
         // [NOTE - Fase Kebakaran] Warung otomatis beralih menjadi Posko/Base Survival di paruh kedua (sinkron dengan BankruptcySystem).

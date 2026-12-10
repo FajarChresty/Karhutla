@@ -157,6 +157,7 @@ namespace Karhutla
         /// </summary>
         public void TriggerCorruptionIncidentEvent(Action onComplete = null)
         {
+            if (IsCinematicPlaying) return;
             day40Played = true;
             onCinematicFinished = onComplete;
 
@@ -206,6 +207,13 @@ namespace Karhutla
                     {
                         Notifier.Show("Bukti penyelidikan saat ini: " + InvestigationSystem.Instance.ClueCount + "/" + InvestigationSystem.Instance.TotalClues);
                     }
+
+                    int corruptionDay = DisasterTimeline.Instance != null ? DisasterTimeline.Instance.corruptionIncidentDay : 40;
+                    if (PlotPointSkipManager.Instance != null && PlotPointSkipManager.Instance.allowAutoPlotSkips
+                        && TimeManager.Instance != null && TimeManager.Instance.Day >= corruptionDay)
+                    {
+                        PlotPointSkipManager.Instance.TriggerScenarioById("skip_insiden_korupsi");
+                    }
                 }
             ));
         }
@@ -215,6 +223,7 @@ namespace Karhutla
         /// </summary>
         public void TriggerForestFireOutbreakEvent(Action onComplete = null)
         {
+            if (IsCinematicPlaying) return;
             day75Played = true;
             onCinematicFinished = onComplete;
 

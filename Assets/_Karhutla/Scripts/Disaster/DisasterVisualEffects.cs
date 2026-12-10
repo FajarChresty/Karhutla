@@ -229,6 +229,7 @@ namespace Karhutla
             var ashRenderer = ashGo.GetComponent<ParticleSystemRenderer>();
             ashRenderer.material = ashMat;
             ashRenderer.renderMode = ParticleSystemRenderMode.Billboard;
+            ashRenderer.sortingOrder = 6;
 
             var main = ashParticleSystem.main;
             main.loop = true;
@@ -283,6 +284,7 @@ namespace Karhutla
             var smokeRenderer = smokeGo.GetComponent<ParticleSystemRenderer>();
             smokeRenderer.material = smokeMat;
             smokeRenderer.renderMode = ParticleSystemRenderMode.Billboard;
+            smokeRenderer.sortingOrder = 5;
 
             var sMain = smokeParticleSystem.main;
             sMain.loop = true;
