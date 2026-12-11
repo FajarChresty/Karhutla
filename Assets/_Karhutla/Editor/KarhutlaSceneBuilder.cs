@@ -482,20 +482,20 @@ namespace Karhutla.EditorTools
 
             // Di Posko & Fasilitas Logistik
             CreatePickup(pickups, ItemDatabase.Masker, new Vector3(24f, 1.0f, 24f));
-            CreatePickup(pickups, ItemDatabase.Masker, new Vector3(-24f, 1.0f, 22f));
-            CreatePickup(pickups, ItemDatabase.Air, new Vector3(36f, 0.8f, 8f));
-            CreatePickup(pickups, ItemDatabase.Air, new Vector3(0f, 0.8f, 24f));
+            CreatePickup(pickups, ItemDatabase.Masker, new Vector3(-24f, 1.0f, 21.2f));
+            CreatePickup(pickups, ItemDatabase.Air, new Vector3(33.2f, 0.8f, 8.5f));
+            CreatePickup(pickups, ItemDatabase.Air, new Vector3(1.5f, 0.8f, 22.8f));
             CreatePickup(pickups, ItemDatabase.Nasi, new Vector3(-6f, 0.7f, -10f));
 
             // ---------- Titik Investigasi & Sekat Bakar (Sesi 4) ----------
             var storyObjects = new GameObject("Story_Objects").transform;
 
-            // 1. Titik Investigasi Berkas Balai Desa
-            var clueBalai = Prim(PrimitiveType.Cube, "Meja Arsip Izin Konsesi", storyObjects, new Vector3(0f, 0.5f, 23.5f), new Vector3(1.6f, 0.9f, 0.9f), wood, true);
+            // 1. Titik Investigasi Berkas Balai Desa (di teras depan Balai Desa, tidak menempel dinding)
+            var clueBalai = Prim(PrimitiveType.Cube, "Meja Arsip Izin Konsesi", storyObjects, new Vector3(0f, 0.5f, 22.8f), new Vector3(1.6f, 0.9f, 0.9f), wood, true);
             var clueSpotBalai = clueBalai.AddComponent<InvestigationClueSpot>();
             clueSpotBalai.clueId = InvestigationSystem.ClueKonsesi;
             clueSpotBalai.interactRange = 2.4f;
-            AddLabel(storyObjects, new Vector3(0f, 1.4f, 23.5f), "Arsip Perizinan", Color.yellow, 0.6f);
+            AddLabel(storyObjects, new Vector3(0f, 1.4f, 22.8f), "Arsip Perizinan", Color.yellow, 0.6f);
 
             // 2. Titik Investigasi Peta di Pondok Ladang Gambut
             var cluePondok = Prim(PrimitiveType.Cube, "Meja Peta Ladang Gambut", storyObjects, new Vector3(-42f, 0.5f, -12f), new Vector3(1.4f, 0.8f, 0.8f), wood, true);

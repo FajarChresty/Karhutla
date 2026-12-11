@@ -81,14 +81,14 @@ namespace Karhutla
 
                 var sched = go.AddComponent<NpcSchedule>();
                 sched.SetSlot(TimeOfDay.Pagi, "Kantor Balai Desa", new Vector3(-2f, 1f, 14f), 2.5f, "Memeriksa arsip desa");
-                sched.SetSlot(TimeOfDay.Siang, "Warung Makan", new Vector3(8f, 1f, 3f), 2f, "Makan siang");
+                sched.SetSlot(TimeOfDay.Siang, "Warung Makan", new Vector3(17f, 1f, 13.5f), 2f, "Makan siang");
                 sched.SetSlot(TimeOfDay.Malam, "Balai Desa", new Vector3(-2f, 1f, 16f), 1.5f, "Rapat koordinasi");
             }
 
             // 5. Pak RT Bambang
             if (!existingIds.Contains("Pak RT"))
             {
-                var go = SpawnCapsule(npcParent, "NPC Pak RT", new Vector3(-12f, 1f, 6f), matPejabat);
+                var go = SpawnCapsule(npcParent, "NPC Pak RT", new Vector3(-16f, 1f, 10.5f), matPejabat);
                 var npc = go.AddComponent<NpcController>();
                 npc.npcName = "Pak RT Bambang";
                 npc.npcId = "Pak RT";
@@ -219,7 +219,7 @@ namespace Karhutla
             // 9. Mas Hendra (Jurnalis Investigasi)
             if (!existingIds.Contains("Mas Hendra"))
             {
-                var go = SpawnCapsule(npcParent, "NPC Mas Hendra", new Vector3(0f, 1f, 28f), matJurnalis);
+                var go = SpawnCapsule(npcParent, "NPC Mas Hendra", new Vector3(0f, 1f, 21.5f), matJurnalis);
                 var npc = go.AddComponent<NpcController>();
                 npc.npcName = "Mas Hendra (Jurnalis)";
                 npc.npcId = "Mas Hendra";
@@ -249,15 +249,15 @@ namespace Karhutla
                 barter.offers.Add(new BarterOffer { itemId = ItemDatabase.Obat, stock = 2, maxStock = 4, minTier = RelationshipTier.Teman });
 
                 var sched = go.AddComponent<NpcSchedule>();
-                sched.SetSlot(TimeOfDay.Pagi, "Batas Gambut", new Vector3(0f, 1f, 28f), 4f, "Dokumentasi titik panas");
-                sched.SetSlot(TimeOfDay.Siang, "Warung Makan", new Vector3(10f, 1f, 5f), 2f, "Makan siang & menulis catatan");
+                sched.SetSlot(TimeOfDay.Pagi, "Batas Gambut", new Vector3(0f, 1f, 21.5f), 4f, "Dokumentasi titik panas");
+                sched.SetSlot(TimeOfDay.Siang, "Warung Makan", new Vector3(17f, 1f, 13.5f), 2f, "Makan siang & menulis catatan");
                 sched.SetSlot(TimeOfDay.Malam, "Pojok Baca", new Vector3(-5f, 1f, -4f), 2.5f, "Wawancara narasumber");
             }
 
             // 10. Pak Salim (Tetua Adat)
             if (!existingIds.Contains("Pak Salim"))
             {
-                var go = SpawnCapsule(npcParent, "NPC Pak Salim", new Vector3(-30f, 1f, 26f), matTetua);
+                var go = SpawnCapsule(npcParent, "NPC Pak Salim", new Vector3(-36f, 1f, 33.0f), matTetua);
                 var npc = go.AddComponent<NpcController>();
                 npc.npcName = "Pak Salim (Tetua Adat)";
                 npc.npcId = "Pak Salim";
@@ -283,9 +283,9 @@ namespace Karhutla
                 barter.offers.Add(new BarterOffer { itemId = ItemDatabase.Obat, stock = 2, maxStock = 4 });
 
                 var sched = go.AddComponent<NpcSchedule>();
-                sched.SetSlot(TimeOfDay.Pagi, "Pondok Adat", new Vector3(-30f, 1f, 26f), 3f, "Meracik jamu herbal gambut");
+                sched.SetSlot(TimeOfDay.Pagi, "Pondok Adat", new Vector3(-36f, 1f, 33.0f), 3f, "Meracik jamu herbal gambut");
                 sched.SetSlot(TimeOfDay.Siang, "Kanal Rawa", new Vector3(26f, 1f, 16f), 3f, "Memeriksa kelembapan kubah rawa");
-                sched.SetSlot(TimeOfDay.Malam, "Pondok Adat", new Vector3(-30f, 1f, 26f), 1f, "Doa keselamatan alam");
+                sched.SetSlot(TimeOfDay.Malam, "Pondok Adat", new Vector3(-36f, 1f, 33.0f), 1f, "Doa keselamatan alam");
             }
 
             // 11. Rian (Pemuda Desa)
@@ -312,7 +312,7 @@ namespace Karhutla
 
                 var sched = go.AddComponent<NpcSchedule>();
                 sched.SetSlot(TimeOfDay.Pagi, "Bale-bale", new Vector3(-6f, 1f, -6f), 3f, "Mencari peluang kerja harian");
-                sched.SetSlot(TimeOfDay.Siang, "Warung Kopi", new Vector3(7f, 1f, 2f), 2f, "Bantu angkat barang di warung");
+                sched.SetSlot(TimeOfDay.Siang, "Warung Kopi", new Vector3(17f, 1f, 13.5f), 2f, "Bantu angkat barang di warung");
                 sched.SetSlot(TimeOfDay.Malam, "Pos Ronda", new Vector3(-5f, 1f, 21f), 2.5f, "Kumpul pemuda desa");
             }
 
@@ -407,7 +407,7 @@ namespace Karhutla
 
                 var sched = go.AddComponent<NpcSchedule>();
                 sched.SetSlot(TimeOfDay.Pagi, "Pojok Baca", new Vector3(-6f, 1f, -4f), 2f, "Belajar & merapikan buku");
-                sched.SetSlot(TimeOfDay.Siang, "Warung Makan", new Vector3(9f, 1f, 3f), 2f, "Makan siang & baca buku");
+                sched.SetSlot(TimeOfDay.Siang, "Warung Makan", new Vector3(17f, 1f, 13.5f), 2f, "Makan siang & baca buku");
                 sched.SetSlot(TimeOfDay.Malam, "Rumah Warga", new Vector3(-14f, 1f, -9f), 1f, "Belajar di rumah");
             }
 
@@ -494,9 +494,9 @@ namespace Karhutla
             if (Object.FindFirstObjectByType<FirebreakSpot>() == null)
             {
                 var fbRoot = new GameObject("Sekat_Bakar_Runtime").transform;
-                CreateRuntimeFirebreak(fbRoot, "Sektor Barat", new Vector3(-24f, 0.05f, 24f));
-                CreateRuntimeFirebreak(fbRoot, "Sektor Tengah", new Vector3(0f, 0.05f, 24f));
-                CreateRuntimeFirebreak(fbRoot, "Sektor Timur", new Vector3(24f, 0.05f, 24f));
+                CreateRuntimeFirebreak(fbRoot, "Sektor Barat", new Vector3(-24f, 0.05f, 32f));
+                CreateRuntimeFirebreak(fbRoot, "Sektor Tengah", new Vector3(0f, 0.05f, 34f));
+                CreateRuntimeFirebreak(fbRoot, "Sektor Timur", new Vector3(24f, 0.05f, 32f));
             }
 
             // Sesi 6: Bahaya Lingkungan Tambahan (Tanah Gambut Labil & Pencemaran Sumber Air - GDD Bab 8.4)

@@ -188,7 +188,17 @@ namespace Karhutla
             if (toTarget.magnitude > 0.1f)
             {
                 Vector3 dir = toTarget.normalized;
-                transform.position += dir * moveSpeed * Time.deltaTime;
+                float step = moveSpeed * Time.deltaTime;
+                // Cegah NPC menembus dinding rumah/bangunan saat berjalan menuju target jadwal
+                if (!Physics.SphereCast(transform.position, 0.4f, dir, out RaycastHit hit, step + 0.35f, ~0, QueryTriggerInteraction.Ignore)
+                    || hit.collider.CompareTag("Player"))
+                {
+                    transform.position += dir * step;
+                }
+                else
+                {
+                    target = transform.position;
+                }
                 transform.forward = Vector3.Slerp(transform.forward, dir, 8f * Time.deltaTime);
                 return;
             }
@@ -203,14 +213,17 @@ namespace Karhutla
 
         private void PickNewTarget()
         {
-            for (int attempt = 0; attempt < 6; attempt++)
+            for (int attempt = 0; attempt < 8; attempt++)
             {
                 Vector2 offset = Random.insideUnitCircle * wanderRadius;
                 Vector3 candidate = new Vector3(home.x + offset.x, transform.position.y, home.z + offset.y);
                 Vector3 dir = candidate - transform.position;
+                if (dir.sqrMagnitude < 0.04f) continue;
 
-                // Jangan berjalan menembus objek (cek sederhana dengan raycast).
-                if (!Physics.Raycast(transform.position, dir.normalized, dir.magnitude + 0.6f, ~0, QueryTriggerInteraction.Ignore))
+                // Jangan memilih titik di dalam bangunan atau berjalan menembus dinding
+                bool blocked = Physics.CheckSphere(new Vector3(candidate.x, 1.2f, candidate.z), 0.55f, ~0, QueryTriggerInteraction.Ignore)
+                    || Physics.SphereCast(transform.position, 0.4f, dir.normalized, out _, dir.magnitude + 0.4f, ~0, QueryTriggerInteraction.Ignore);
+                if (!blocked)
                 {
                     target = candidate;
                     return;
