@@ -637,7 +637,7 @@ namespace Karhutla.EditorTools
             var cam = camGo.AddComponent<Camera>();
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = new Color(0.5f, 0.75f, 1f);
-            cam.fieldOfView = 55f;
+            cam.fieldOfView = 34f;
             cam.farClipPlane = 300f;
             camGo.AddComponent<AudioListener>();
             var follow = camGo.AddComponent<CameraFollow>();

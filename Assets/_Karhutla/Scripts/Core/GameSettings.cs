@@ -72,7 +72,7 @@ namespace Karhutla
                 cam.lookSensitivity = CameraSensitivity;
                 cam.dragSensitivity = CameraSensitivity * 2f;
                 cam.invertY = InvertY;
-                cam.mouseLook = MouseLook;
+                cam.mouseLook = !cam.lockToFixedAngle && MouseLook;
             }
 
             if (QualitySettings.names.Length > 0 && QualitySettings.GetQualityLevel() != QualityLevel)

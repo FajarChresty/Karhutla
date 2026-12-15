@@ -1,25 +1,19 @@
 using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
 
 namespace Karhutla
 {
     /// <summary>
-    /// Third-Person Follow Camera sederhana (tanpa Cinemachine).
+    /// Kamera 2.5D / HD-2D bergaya Octopath Traveler &amp; Eiyuden Chronicle.
     ///
-    ///  - Dekat dengan karakter secara default (initialDistance), bisa ZOOM dengan scroll mouse
-    ///    antara minDistance dan maxDistance.
-    ///  - Rotasi 4 arah: Z = putar kiri, C = putar kanan (90 derajat per tekan, tetap seperti sebelumnya).
-    ///    Urutan: Depan -> Kanan -> Belakang -> Kiri -> Depan.
-    ///  - MOUSE LOOK (default aktif): kamera mengikuti gerakan mouse / touchpad langsung, tanpa menekan tombol. Geser kiri-kanan
-    ///    memutar 360 derajat, geser atas-bawah mengubah sudut pandang. Kursor dikunci saat bermain dan dibebaskan saat menu/dialog
-    ///    terbuka. M = nyalakan/matikan mouse look. Z/C tetap bisa dipakai sebagai putar cepat 90 derajat.
-    ///  - Rotasi bebas (dipakai bila mouse look dimatikan): tahan tombol mouse kanan (atau tengah) lalu geser mouse. Geser vertikal mengubah sudut pandang
-    ///    (dibatasi minPitch..maxPitch). Z/C setelah drag akan "menempel" ke arah 90 derajat terdekat lalu berputar satu langkah.
-    ///  - Selalu mengikuti pemain dan menatap titik fokus setinggi focusHeight di atas pijakan karakter.
-    ///  - Tidak menembus dinding/objek: bila ada penghalang antara fokus dan kamera, kamera maju mendekati karakter.
-    ///
-    /// Gerak pemain dihitung dari arah kamera (PlayerController memproyeksikan cam.forward ke tanah), jadi W/A/S/D selalu
-    /// konsisten terhadap layar untuk semua arah kamera. Interaksi berbasis jarak ke pemain dan tidak bergantung kamera.
-    /// Semua kamera ini hanya aktif bila input tidak terkunci (menu/dialog terbuka = tidak zoom/putar).
+    ///  - Terkunci pada sudut tetap (lockToFixedAngle = true, yaw 0° menghadap ke depan diorama) dan menempel
+    ///    halus mengikuti karakter sehingga tidak bisa diputar 360 derajat.
+    ///  - Lensa telephoto (FOV 34°) dengan pitch ~26° dan jarak ~13.5m untuk memberi efek diorama miniatur 2.5D
+    ///    yang proporsional antara karakter 2D dan lingkungan 3D.
+    ///  - Efek Tilt-Shift Depth of Field (URP) opsional agar fokus tajam pada karakter dan lembut di kejauhan.
+    ///  - Zoom halus dengan scroll mouse (minDistance..maxDistance) tetap tersedia, dan cutscene tetap didukung
+    ///    melalui SetCutsceneFocus / ClearCutsceneFocus.
     /// </summary>
     public class CameraFollow : MonoBehaviour
     {
@@ -29,49 +23,64 @@ namespace Karhutla
 
         public Transform target;
 
+        [Header("Mode Diorama Octopath / Eiyuden")]
+        [Tooltip("Kunci kamera ke sudut tetap (tidak bisa diputar 360 derajat) dan menempel mengikuti karakter.")]
+        public bool lockToFixedAngle = true;
+        [Tooltip("Sudut yaw tetap saat kamera terkunci (0 = menghadap ke utara/depan diorama).")]
+        public float fixedYaw = 0f;
+        [Tooltip("Terapkan FOV telephoto (34°) secara otomatis saat Start untuk tampilan diorama HD-2D.")]
+        public bool overrideFieldOfView = true;
+        [Range(20f, 65f)] public float dioramaFieldOfView = 34f;
+
         [Header("Jarak & zoom")]
         [Tooltip("Jarak kamera awal dari titik fokus (meter).")]
-        public float initialDistance = 6.5f;
-        public float minDistance = 2.5f;
-        public float maxDistance = 14f;
+        public float initialDistance = 13.5f;
+        public float minDistance = 9f;
+        public float maxDistance = 18f;
         [Tooltip("Meter per 1 notch scroll mouse.")]
-        public float zoomSpeed = 1.5f;
+        public float zoomSpeed = 1.2f;
         [Tooltip("Kehalusan zoom (detik). Makin kecil = makin cepat.")]
-        public float zoomSmoothTime = 0.12f;
+        public float zoomSmoothTime = 0.14f;
 
         [Header("Sudut & fokus")]
-        [Tooltip("Sudut pandang vertikal awal (derajat, 0 = sejajar tanah, 90 = dari atas).")]
-        [Range(5f, 80f)] public float pitch = 35f;
-        [Range(5f, 80f)] public float minPitch = 12f;
-        [Range(5f, 85f)] public float maxPitch = 70f;
+        [Tooltip("Sudut pandang vertikal (derajat, 0 = sejajar tanah, 90 = dari atas).")]
+        [Range(5f, 80f)] public float pitch = 26f;
+        [Range(5f, 80f)] public float minPitch = 15f;
+        [Range(5f, 85f)] public float maxPitch = 45f;
         [Tooltip("Tinggi titik fokus di atas pijakan karakter (meter).")]
-        public float focusHeight = 1.4f;
+        public float focusHeight = 1.15f;
 
-        [Header("Mouse look (kamera mengikuti mouse / touchpad)")]
-        [Tooltip("GDD Bab 9.4: Kamera top-down terkunci pada 4 arah diskrit. Fitur putar bebas dinonaktifkan secara default.")]
+        [Header("Efek Tilt-Shift (URP Depth of Field)")]
+        [Tooltip("Aktifkan efek blur lembut di latar depan &amp; belakang seperti Octopath Traveler / Eiyuden.")]
+        public bool enableTiltShiftDof = true;
+        [Range(1f, 32f)] public float dofAperture = 8.5f;
+        [Range(10f, 150f)] public float dofFocalLength = 40f;
+
+        [Header("Mouse look (nonaktif di mode Octopath)")]
+        [Tooltip("Dinonaktifkan agar kamera tidak berputar 360 derajat.")]
         public bool mouseLook = false;
-        [Tooltip("Derajat per piksel gerak mouse/touchpad. Naikkan bila terasa lambat.")]
+        [Tooltip("Derajat per piksel gerak mouse/touchpad.")]
         public float lookSensitivity = 0.12f;
         public bool invertY = false;
-        [Tooltip("Kunci dan sembunyikan kursor saat bermain (hanya bila mouse look aktif). Default false agar kursor bebas untuk interaksi & UI.")]
+        [Tooltip("Kunci dan sembunyikan kursor saat bermain (hanya bila mouse look aktif).")]
         public bool lockCursor = false;
 
-        [Header("Rotasi")]
-        [Tooltip("Lama putaran 90 derajat (detik, kira-kira). Makin kecil = makin cepat.")]
+        [Header("Rotasi (nonaktif di mode Octopath)")]
+        [Tooltip("Lama putaran 90 derajat (detik, kira-kira).")]
         public float rotateSmoothTime = 0.2f;
-        public bool allowRotation = true;
-        [Tooltip("GDD Bab 9.4: Rotasi bebas dengan mouse kanan/tengah dinonaktifkan default agar sudut kamera terkunci pada 4 arah.")]
+        public bool allowRotation = false;
+        [Tooltip("Rotasi bebas dengan mouse kanan/tengah dinonaktifkan agar kamera tetap terkunci.")]
         public bool allowMouseDrag = false;
         [Tooltip("Derajat per piksel gerak mouse.")]
         public float dragSensitivity = 0.25f;
         public bool dragChangesPitch = true;
 
         [Header("Mengikuti")]
-        [Tooltip("Kehalusan mengikuti pemain (detik). Kecil = tidak tertinggal saat lari.")]
-        public float followSmoothTime = 0.05f;
+        [Tooltip("Kehalusan mengikuti pemain (detik). Kecil = menempel erat pada karakter.")]
+        public float followSmoothTime = 0.08f;
 
         [Header("Hindari menembus objek")]
-        public bool avoidObstacles = true;
+        public bool avoidObstacles = false;
         public float collisionPadding = 0.35f;
         [Tooltip("Jarak terdekat kamera ke fokus saat terhalang.")]
         public float minCollisionDistance = 0.8f;
@@ -87,7 +96,7 @@ namespace Karhutla
         /// <summary>Posisi kamera awal relatif terhadap pemain (dipakai Scene Builder agar kamera tidak lompat saat Play).</summary>
         public Vector3 InitialOffset
         {
-            get { return Quaternion.Euler(pitch, 0f, 0f) * new Vector3(0f, 0f, -initialDistance) + Vector3.up * focusHeight; }
+            get { return Quaternion.Euler(pitch, fixedYaw, 0f) * new Vector3(0f, 0f, -initialDistance) + Vector3.up * focusHeight; }
         }
 
         private float yaw, targetYaw, yawVelocity;
@@ -101,10 +110,21 @@ namespace Karhutla
 
         private Transform originalTarget;
         private bool isCutsceneOverridden;
+        private float savedFollowSmoothTime;
+        private float savedRotateSmoothTime;
+
+        private Volume dofVolume;
+        private VolumeProfile dofProfile;
+        private DepthOfField dofEffect;
 
         public void SetCutsceneFocus(Transform cutsceneTarget, float targetYawAngle, float targetPitchAngle, float targetDist, float smoothTime = 0.5f)
         {
-            if (!isCutsceneOverridden) originalTarget = target;
+            if (!isCutsceneOverridden)
+            {
+                originalTarget = target;
+                savedFollowSmoothTime = followSmoothTime;
+                savedRotateSmoothTime = rotateSmoothTime;
+            }
             isCutsceneOverridden = true;
             target = cutsceneTarget;
             targetYaw = targetYawAngle;
@@ -121,16 +141,18 @@ namespace Karhutla
                 target = originalTarget;
             }
             isCutsceneOverridden = false;
-            followSmoothTime = 0.05f;
-            rotateSmoothTime = 0.2f;
-            targetPitch = pitch;
-            targetDistance = initialDistance;
+            followSmoothTime = savedFollowSmoothTime > 0f ? savedFollowSmoothTime : 0.08f;
+            rotateSmoothTime = savedRotateSmoothTime > 0f ? savedRotateSmoothTime : 0.2f;
+            targetYaw = lockToFixedAngle ? fixedYaw : targetYaw;
+            targetPitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+            targetDistance = Mathf.Clamp(initialDistance, minDistance, maxDistance);
         }
 
         private void Awake() { Instance = this; }
         private void OnDestroy()
         {
             if (Instance == this) Instance = null;
+            if (dofProfile != null) Destroy(dofProfile);
             Cursor.lockState = CursorLockMode.None;
             Cursor.visible = true;
         }
@@ -138,7 +160,7 @@ namespace Karhutla
         /// <summary>Kunci kursor hanya saat mouse look aktif dan input tidak terkunci (menu/dialog = kursor bebas).</summary>
         private void UpdateCursor()
         {
-            bool want = mouseLook && lockCursor && !GameState.InputLocked;
+            bool want = !lockToFixedAngle && mouseLook && lockCursor && !GameState.InputLocked;
             if (want)
             {
                 if (Cursor.lockState != CursorLockMode.Locked && (!wasWantingLock || GameInput.LeftClickPressed))
@@ -159,11 +181,54 @@ namespace Karhutla
         private void Start()
         {
             SanitizeSettings();
+            savedFollowSmoothTime = followSmoothTime;
+            savedRotateSmoothTime = rotateSmoothTime;
+
+            var cam = GetComponent<Camera>();
+            if (cam != null && overrideFieldOfView)
+            {
+                cam.fieldOfView = dioramaFieldOfView;
+            }
+
             currentPitch = targetPitch = Mathf.Clamp(pitch, minPitch, maxPitch);
             distance = targetDistance = Mathf.Clamp(initialDistance, minDistance, maxDistance);
-            yaw = targetYaw = 0f;
+            yaw = targetYaw = fixedYaw;
+
+            if (lockToFixedAngle)
+            {
+                mouseLook = false;
+                allowRotation = false;
+                allowMouseDrag = false;
+            }
+
             if (target != null) focus = target.position + Vector3.up * focusHeight;
+            SetupTiltShiftDof(cam);
             Apply(true);
+        }
+
+        private void SetupTiltShiftDof(Camera cam)
+        {
+            if (!Application.isPlaying || !enableTiltShiftDof || cam == null) return;
+
+            var camData = cam.GetComponent<UniversalAdditionalCameraData>();
+            if (camData == null) camData = cam.gameObject.AddComponent<UniversalAdditionalCameraData>();
+            camData.renderPostProcessing = true;
+
+            var volGo = new GameObject("DioramaDofVolume");
+            volGo.transform.SetParent(transform, false);
+            volGo.layer = gameObject.layer;
+
+            dofVolume = volGo.AddComponent<Volume>();
+            dofVolume.isGlobal = true;
+            dofVolume.priority = 10f;
+
+            dofProfile = ScriptableObject.CreateInstance<VolumeProfile>();
+            dofEffect = dofProfile.Add<DepthOfField>(true);
+            dofEffect.mode.Override(DepthOfFieldMode.Bokeh);
+            dofEffect.focusDistance.Override(distance);
+            dofEffect.focalLength.Override(dofFocalLength);
+            dofEffect.aperture.Override(dofAperture);
+            dofVolume.sharedProfile = dofProfile;
         }
 
         private void SanitizeSettings()
@@ -182,17 +247,28 @@ namespace Karhutla
             fastRotateTimer -= Time.unscaledDeltaTime;
             if (GameState.InputLocked) return;
 
-            if (GameInput.CameraLockTogglePressed)
-            {
-                mouseLook = !mouseLook;
-                Notifier.Show(mouseLook ? "Kamera mouse look diaktifkan (M untuk mengunci kembali ke 4 arah)." : "Kamera terkunci 4 arah diskrit (GDD 9.4: Z / C).");
-            }
-
             // Zoom (scroll)
             float scroll = GameInput.ScrollDelta;
             if (Mathf.Abs(scroll) > 0.001f)
             {
                 targetDistance = Mathf.Clamp(targetDistance - scroll * zoomSpeed, minDistance, maxDistance);
+            }
+
+            // Dalam mode diorama Octopath/Eiyuden, rotasi 360 derajat dikunci penuh
+            if (lockToFixedAngle)
+            {
+                if (!isCutsceneOverridden)
+                {
+                    targetYaw = fixedYaw;
+                    targetPitch = Mathf.Clamp(pitch, minPitch, maxPitch);
+                }
+                return;
+            }
+
+            if (GameInput.CameraLockTogglePressed)
+            {
+                mouseLook = !mouseLook;
+                Notifier.Show(mouseLook ? "Kamera mouse look diaktifkan (M untuk mengunci kembali)." : "Kamera terkunci 4 arah diskrit.");
             }
 
             if (!allowRotation) return;
@@ -208,7 +284,7 @@ namespace Karhutla
                 if (!lockCursor || Cursor.lockState == CursorLockMode.Locked)
                 {
                     Vector2 look = GameInput.LookDelta;
-                    if (look.sqrMagnitude > 0.0001f) fastRotateTimer = 0.3f; // saat digerakkan, kamera mengikuti dengan cepat (tanpa terasa tertinggal)
+                    if (look.sqrMagnitude > 0.0001f) fastRotateTimer = 0.3f;
                     targetYaw += look.x * lookSensitivity;
                     float dy = look.y * lookSensitivity * (invertY ? -1f : 1f);
                     targetPitch = Mathf.Clamp(targetPitch - dy, minPitch, maxPitch);
@@ -228,6 +304,7 @@ namespace Karhutla
         /// <summary>Putar satu langkah 90 derajat (menempel ke arah terdekat dulu). direction: +1 kanan, -1 kiri.</summary>
         public void Rotate(int direction)
         {
+            if (lockToFixedAngle && !isCutsceneOverridden) return;
             direction = direction >= 0 ? 1 : -1;
             targetYaw = Mathf.Round(targetYaw / 90f) * 90f + 90f * direction;
         }
@@ -235,6 +312,7 @@ namespace Karhutla
         /// <summary>Langsung ke arah tertentu (0 Depan, 1 Kanan, 2 Belakang, 3 Kiri) lewat rute terpendek.</summary>
         public void SetView(int index)
         {
+            if (lockToFixedAngle && !isCutsceneOverridden) return;
             index = ((index % 4) + 4) % 4;
             float snapped = Mathf.Round(targetYaw / 90f) * 90f;
             targetYaw = snapped + Mathf.DeltaAngle(snapped, index * 90f);
@@ -278,11 +356,23 @@ namespace Karhutla
             Vector3 back = orbit * Vector3.back;
 
             float usable = Mathf.Max(minCollisionDistance, FreeDistance(focus, back, distance));
-            Vector3 position = focus + back * Mathf.Min(distance, usable);
+            float finalDist = Mathf.Min(distance, usable);
+            Vector3 position = focus + back * finalDist;
 
             transform.position = position;
             Vector3 look = focus - position;
             if (look.sqrMagnitude > 0.0001f) transform.rotation = Quaternion.LookRotation(look.normalized, Vector3.up);
+
+            if (dofVolume != null && dofEffect != null)
+            {
+                dofVolume.enabled = enableTiltShiftDof;
+                if (enableTiltShiftDof)
+                {
+                    dofEffect.focusDistance.value = Mathf.Max(0.5f, finalDist);
+                    dofEffect.focalLength.value = dofFocalLength;
+                    dofEffect.aperture.value = dofAperture;
+                }
+            }
         }
 
         /// <summary>Jarak bebas dari fokus ke arah kamera sebelum menabrak objek (dikurangi padding). Pemain, NPC, dan trigger diabaikan.</summary>

@@ -6266,7 +6266,7 @@ Camera:
     height: 1
   near clip plane: 0.3
   far clip plane: 300
-  field of view: 55
+  field of view: 34
   orthographic: 0
   orthographic size: 5
   m_Depth: 0
@@ -6297,26 +6297,33 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::Karhutla.CameraFollow
   target: {fileID: 980411198}
-  initialDistance: 6.5
-  minDistance: 2.5
-  maxDistance: 14
-  zoomSpeed: 1.5
-  zoomSmoothTime: 0.12
-  pitch: 35
-  minPitch: 12
-  maxPitch: 70
-  focusHeight: 1.4
+  lockToFixedAngle: 1
+  fixedYaw: 0
+  overrideFieldOfView: 1
+  dioramaFieldOfView: 34
+  initialDistance: 13.5
+  minDistance: 9
+  maxDistance: 18
+  zoomSpeed: 1.2
+  zoomSmoothTime: 0.14
+  pitch: 26
+  minPitch: 15
+  maxPitch: 45
+  focusHeight: 1.15
+  enableTiltShiftDof: 1
+  dofAperture: 8.5
+  dofFocalLength: 40
   mouseLook: 0
   lookSensitivity: 0.12
   invertY: 0
   lockCursor: 0
   rotateSmoothTime: 0.2
-  allowRotation: 1
+  allowRotation: 0
   allowMouseDrag: 0
   dragSensitivity: 0.25
   dragChangesPitch: 1
-  followSmoothTime: 0.05
-  avoidObstacles: 1
+  followSmoothTime: 0.08
+  avoidObstacles: 0
   collisionPadding: 0.35
   minCollisionDistance: 0.8
 --- !u!81 &211747266
@@ -6335,8 +6342,8 @@ Transform:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 211747263}
   serializedVersion: 2
-  m_LocalRotation: {x: 0.3739952, y: -0, z: -0, w: 0.9274306}
-  m_LocalPosition: {x: 8.5, y: 6.1282463, z: 9.175512}
+  m_LocalRotation: {x: 0.2249511, y: 0, z: 0, w: 0.9743701}
+  m_LocalPosition: {x: 8.5, y: 8.06801, z: 2.36628}
   m_LocalScale: {x: 1, y: 1, z: 1}
   m_ConstrainProportionsScale: 0
   m_Children: []
